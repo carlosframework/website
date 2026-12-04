@@ -41,7 +41,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -113,7 +113,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -183,7 +183,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -261,7 +261,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -427,7 +427,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -510,7 +510,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -562,7 +562,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -649,7 +649,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -708,7 +708,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -848,7 +848,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -909,7 +909,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -976,7 +976,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -1043,7 +1043,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -1113,7 +1113,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -1163,7 +1163,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -1209,7 +1209,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -1233,7 +1233,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -1325,7 +1325,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -1349,7 +1349,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -1433,7 +1433,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -1453,7 +1453,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -1536,7 +1536,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -1556,7 +1556,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -1651,7 +1651,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -1675,7 +1675,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -1785,7 +1785,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -1809,7 +1809,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -1903,7 +1903,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -1927,7 +1927,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -2025,7 +2025,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2049,7 +2049,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -2091,7 +2091,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2115,7 +2115,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -2228,7 +2228,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2252,7 +2252,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -2374,7 +2374,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -2398,7 +2398,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -2477,7 +2477,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -2501,7 +2501,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@keymail.example.com"
         },
         "redirect": "error",
@@ -2512,12 +2512,12 @@
         "status": 200,
         "body": {
           "state": "browser_required",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token"
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code"
         }
       },
       {
         "kind": "browser-link",
-        "url": "https://console.example.com/demo/claim#synthetic-demo-token",
+        "url": "https://console.example.com/demo/claim#synthetic-claim-code",
         "private": true
       },
       {
@@ -2569,7 +2569,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2593,7 +2593,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@keymail.example.com"
           },
           "redirect": "error",
@@ -2604,12 +2604,12 @@
           "status": 200,
           "body": {
             "state": "browser_required",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token"
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code"
           }
         },
         {
           "kind": "browser-link",
-          "url": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "url": "https://console.example.com/demo/claim#synthetic-claim-code",
           "private": true
         },
         {
@@ -2649,7 +2649,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2673,7 +2673,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@keymail.example.com"
           },
           "redirect": "error",
@@ -2684,7 +2684,7 @@
           "status": 200,
           "body": {
             "state": "browser_required",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token"
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code"
           }
         },
         {
@@ -2724,7 +2724,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2748,7 +2748,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@keymail.example.com"
           },
           "redirect": "error",
@@ -2759,12 +2759,12 @@
           "status": 200,
           "body": {
             "state": "browser_required",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token"
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code"
           }
         },
         {
           "kind": "browser-link",
-          "url": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "url": "https://console.example.com/demo/claim#synthetic-claim-code",
           "private": false
         }
       ],
@@ -2799,7 +2799,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2823,7 +2823,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@keymail.example.com"
           },
           "redirect": "error",
@@ -2834,7 +2834,7 @@
           "status": 200,
           "body": {
             "state": "browser_required",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token"
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code"
           }
         },
         {
@@ -2872,7 +2872,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -2896,7 +2896,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@keymail.example.com"
           },
           "redirect": "error",
@@ -2947,7 +2947,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -2971,7 +2971,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -3045,7 +3045,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -3069,7 +3069,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -3150,7 +3150,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -3174,7 +3174,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -3269,7 +3269,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -3293,7 +3293,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -3398,7 +3398,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -3422,7 +3422,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -3527,7 +3527,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -3551,7 +3551,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -3647,7 +3647,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -3671,7 +3671,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -3775,7 +3775,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -3799,7 +3799,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -3906,7 +3906,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -3970,7 +3970,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -4050,7 +4050,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -4114,7 +4114,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -4138,7 +4138,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -4229,7 +4229,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -4253,7 +4253,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -4357,7 +4357,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -4381,7 +4381,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -4476,7 +4476,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -4500,7 +4500,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -4608,7 +4608,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -4632,7 +4632,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -4727,7 +4727,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -4751,7 +4751,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -5533,7 +5533,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -5581,7 +5581,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -5683,7 +5683,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -5797,7 +5797,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -5888,7 +5888,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -5979,7 +5979,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -6077,7 +6077,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -6183,7 +6183,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -6301,7 +6301,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -6394,7 +6394,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -6487,7 +6487,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -6591,7 +6591,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -6615,7 +6615,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -6640,7 +6640,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -6698,7 +6698,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -6722,7 +6722,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -6774,7 +6774,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -6798,7 +6798,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -6823,7 +6823,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -6856,7 +6856,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -6894,7 +6894,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -6918,7 +6918,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -6943,7 +6943,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -6981,7 +6981,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -7005,7 +7005,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -7066,7 +7066,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -7090,7 +7090,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -7140,7 +7140,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -7164,7 +7164,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -7235,7 +7235,7 @@
           "Content-Type": "application/json"
         },
         "body": {
-          "claimToken": "synthetic-demo-token",
+          "claimCode": "synthetic-claim-code",
           "email": "person@example.com"
         },
         "redirect": "error",
@@ -7283,7 +7283,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -7307,7 +7307,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -7373,7 +7373,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -7411,7 +7411,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -7435,7 +7435,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -7530,7 +7530,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": true
           }
         },
@@ -7554,7 +7554,7 @@
             "Content-Type": "application/json"
           },
           "body": {
-            "claimToken": "synthetic-demo-token",
+            "claimCode": "synthetic-claim-code",
             "email": "person@example.com"
           },
           "redirect": "error",
@@ -7656,7 +7656,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": false
         }
       },
@@ -7700,7 +7700,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -7755,7 +7755,7 @@
             "statusUrl": "https://console.example.com/api/demo/jobs/j1",
             "expiresAt": 1793966400,
             "claimToken": "synthetic-demo-token",
-            "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+            "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
             "claimAvailable": false
           }
         },
@@ -7821,7 +7821,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -7850,7 +7850,7 @@
       {
         "kind": "share",
         "url": "https://shop.example.com/?a=1",
-        "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+        "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
         "private": true,
         "claimLabel": "Private link to keep the app, not to be shared or posted"
       },
@@ -7867,7 +7867,7 @@
       },
       {
         "kind": "open-saved-claim-link",
-        "url": "https://console.example.com/demo/claim#synthetic-demo-token",
+        "url": "https://console.example.com/demo/claim#synthetic-claim-code",
         "ifClaimingAvailable": true
       }
     ],
@@ -7910,7 +7910,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -7987,7 +7987,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -8064,7 +8064,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },
@@ -8141,7 +8141,7 @@
           "statusUrl": "https://console.example.com/api/demo/jobs/j1",
           "expiresAt": 1793966400,
           "claimToken": "synthetic-demo-token",
-          "claimUrl": "https://console.example.com/demo/claim#synthetic-demo-token",
+          "claimUrl": "https://console.example.com/demo/claim#synthetic-claim-code",
           "claimAvailable": true
         }
       },

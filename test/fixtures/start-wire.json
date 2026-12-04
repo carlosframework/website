@@ -18,7 +18,7 @@
         "statusUrl": "{{apiOrigin}}/api/demo/jobs/synthetic-job-1",
         "expiresAt": 1793966400,
         "claimToken": "synthetic-demo-token",
-        "claimUrl": "{{consoleOrigin}}/demo/claim#synthetic-demo-token",
+        "claimUrl": "{{consoleOrigin}}/demo/claim#synthetic-claim-code",
         "claimAvailable": false
       }
     }
