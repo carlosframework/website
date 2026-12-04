@@ -5,14 +5,16 @@ export function validateClaimContract(c, config) {
  if (typeof c.producerMerged !== 'boolean') throw configError('claim producerMerged must be a boolean');
  if (c.producerMerged !== true) throw configError('claim producerMerged must be true');
  if (config.claimContractRevision && config.claimContractRevision !== c.producerCommit) throw configError('claim producer revision mismatch');
- const paths={start:'/api/demo/claims',verify:'/api/demo/claims/verify',chooseAccount:'/api/demo/claims/select',status:'/api/demo/claims/status',browser:'/demo/claim#<claimToken>'};
+ const paths={start:'/api/demo/claims',verify:'/api/demo/claims/verify',chooseAccount:'/api/demo/claims/select',status:'/api/demo/claims/status',browser:'/demo/claim#<claimCode>'};
  for(const [name,path] of Object.entries(paths)) {
   const op=c[name];
   if(!op || op.path!==path || op.method!==(name==='status'||name==='browser'?'GET':'POST') || !op.auth || !op.evidence || !Array.isArray(op.responses) || !op.responses.length || op.responses.some(r=>!Number.isInteger(r.status)||r.body===undefined)) throw configError(`claim fixture ${name} is incomplete`);
  }
- for(const [name,keys] of Object.entries({start:['claimToken','email'],verify:['flowToken','code'],chooseAccount:['flowToken','accountId']})) {
+ for(const [name,keys] of Object.entries({start:['claimCode','email'],verify:['flowToken','code'],chooseAccount:['flowToken','accountId']})) {
   if(keys.some(k=>typeof c[name].request?.[k]!=='string')) throw configError(`claim request ${name} is incomplete`);
  }
+ // Claim start takes the claim link's code; the update bearer is refused there.
+ if(typeof c.start.resend?.claimCode!=='string' || [c.start.request,c.start.resend].some(r=>Object.hasOwn(r,'claimToken'))) throw configError('claim start must send claimCode, not claimToken');
  const requireReply=(operation,state,status,fields)=>{
   const replies=c[operation].responses.filter(r=>r.body?.state===state);
   if(!replies.length || replies.some(r=>r.status!==status || Object.entries(fields).some(([key,type])=>typeof r.body[key]!==type || (type==='string' && !r.body[key])))) throw configError(`claim ${operation} ${state} fixture is incomplete`);

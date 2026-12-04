@@ -68,13 +68,13 @@ test('API calls and status validation use API origin; browser claims and CLI ret
   assert.equal(example.request.url,`${split.apiOrigin}/api/demo/apps`);
   assert.equal(new URL(example.response.body.statusUrl).origin,split.apiOrigin);
  }
- assert.equal(examples.find(e=>e.operation==='create').response.body.claimUrl,`${split.consoleOrigin}/demo/claim#synthetic-demo-token`);
+ assert.equal(examples.find(e=>e.operation==='create').response.body.claimUrl,`${split.consoleOrigin}/demo/claim#synthetic-claim-code`);
  for(const operation of ['start','verify','chooseAccount','status']) {
   const fixture=examples.find(e=>e.operation===operation).contract;
   assert.equal(new URL(fixture.path,split.apiOrigin).origin,split.apiOrigin);
   assert.equal(fixture.path,contract[operation].path);
  }
- assert.equal(examples.find(e=>e.operation==='start').contract.responses.find(r=>r.body.state==='browser_required').body.claimUrl,`${split.consoleOrigin}/demo/claim#synthetic-demo-token`);
+ assert.equal(examples.find(e=>e.operation==='start').contract.responses.find(r=>r.body.state==='browser_required').body.claimUrl,`${split.consoleOrigin}/demo/claim#synthetic-claim-code`);
  assert.ok(markdown.includes(`exact host \`api.example.com:8443\``));
  assert.ok(markdown.includes(`Validate returned status URLs as HTTPS with the exact configured API origin \`${split.apiOrigin}\`, and returned claim URLs as HTTPS with the exact configured console origin \`${split.consoleOrigin}\`, no userinfo; reject unexpected origins.`));
  assert.match(markdown,/Preserve accepted URLs byte-for-byte, including the claim fragment/);
@@ -91,7 +91,7 @@ test('API calls and status validation use API origin; browser claims and CLI ret
 });
 test('claim gate requires a merged 40-hex producer SHA', () => {
  assert.equal(contract.producerMerged,true);
- assert.equal(contract.producerCommit,'0eea2abb6e7ae1a396c0377637929bfabde92d12');
+ assert.equal(contract.producerCommit,'d3266e8e6fbbad5367453a9d75ed016182b84a84');
  assert.throws(() => validateClaimContract({...contract,producerMerged:false},config), /producerMerged/);
  validateClaimContract({...contract,producerMerged:true}, {...config});
  for (const sha of ['', 'main', '1234']) assert.throws(() => validateClaimContract({...contract,producerMerged:true,producerCommit:sha},config));
@@ -100,6 +100,37 @@ test('claim gate requires a merged 40-hex producer SHA', () => {
  }
  const broken=structuredClone(contract); broken.status.responses=[]; assert.throws(() => validateClaimContract(broken,config));
  assert.doesNotMatch(rendered,/DRAFT FOR AGENTS|unmerged producer|test-only|stub/);
+});
+test('claim start sends the claim link fragment as claimCode, never the update bearer',()=>{
+ const create=examples.find(e=>e.operation==='create').response.body;
+ const code=new URL(create.claimUrl).hash.slice(1);
+ assert.equal(code,'synthetic-claim-code');
+ assert.notEqual(code,create.claimToken);
+ for(const request of [contract.start.request,contract.start.resend]) {
+  assert.equal(request.claimCode,code);
+  assert.ok(!Object.hasOwn(request,'claimToken'));
+ }
+ assert.equal(new URL(contract.start.responses.find(r=>r.body.state==='browser_required').body.claimUrl.replace('{{consoleOrigin}}',config.consoleOrigin)).hash.slice(1),code);
+ for(const field of ['request','resend']) {
+  const broken=structuredClone(contract); broken.start[field]={...broken.start[field],claimToken:'synthetic-demo-token'};
+  assert.throws(()=>validateClaimContract(broken,config),/claimToken/);
+ }
+ const create5=section(rendered,5), claim9=section(rendered,9);
+ assert.ok(create5.includes('Read `claimToken` from `create.json` for every update;'));
+ assert.doesNotMatch(rendered,/for every update and claim/);
+ assert.ok(create5.includes('Never print `claimToken`. `claimUrl` is meant for the person, so you may read it and paste it to them privately. The only permitted repeat is the claim link in your message to the person.'));
+ assert.ok(claim9.includes('Send the fragment of `claimUrl` from `create.json` (the part after `#`) as `claimCode`; never send `claimToken` to a claim endpoint.'));
+ assert.ok(claim9.includes('resends retain that same claim code, flow token and email.'));
+ const off=renderAgent(template,{...config,claimOff:true},undefined,manifest);
+ assert.doesNotMatch(off,/claimCode|`claimUrl` is meant for the person/);
+ // A transcript that sends the bearer to claim start fails the audit.
+ const events=structuredClone(transcripts.find(f=>f.name==='one account').events);
+ const start=events.find(e=>e.kind==='request' && e.url.endsWith('/api/demo/claims'));
+ audit(events);
+ delete start.body.claimCode; start.body.claimToken='synthetic-demo-token';
+ assert.throws(()=>audit(events),/never the update bearer/);
+ start.body={claimCode:'synthetic-demo-token',email:start.body.email};
+ assert.throws(()=>audit(events),/claim link fragment as claimCode/);
 });
 test('claim-off requires an enabled demo and refuses unsupported claim modes', () => {
  const off={...env,CARLOS_START_CLAIM:'off'};
@@ -292,8 +323,12 @@ function audit(trace, {claimOff=false}={}) {
     assert.equal(e.headers['Content-Type'],'application/json');
     if(e.body?.code) secrets.add(e.body.code);
    }
-   if(u.pathname==='/api/demo/claims') {assert.equal(e.body.email,email);if(!flow) assert.equal(e.body.flowToken,undefined);}
-   if(e.body?.claimToken) assert.equal(e.body.claimToken,token);
+   if(u.pathname==='/api/demo/claims') {
+    assert.equal(e.body.email,email);if(!flow) assert.equal(e.body.flowToken,undefined);
+    assert.equal(e.body.claimToken,undefined,'claim start sends the claim code, never the update bearer');
+    assert.equal(e.body.claimCode,new URL(claimURL).hash.slice(1),'claim start sends the claim link fragment as claimCode');
+   }
+   if(e.body?.claimToken) assert.ok(false,'claimToken is only the update bearer');
   }
   if(e.kind==='response') {
    const path=lastRequest && new URL(lastRequest.url).pathname;
@@ -304,7 +339,7 @@ function audit(trace, {claimOff=false}={}) {
      && (!e.headers || isDeepStrictEqual(r.headers,e.headers))),`${operation}: response must match the merged fixture`);
    }
    if(serverClaimed && path==='/api/demo/apps') assert.deepEqual({status:e.status,body:e.body},contract.complete.consumedUpdate.response);
-   if(e.body?.claimToken) {token=e.body.claimToken;expiry=e.body.expiresAt;saved=false;claimAvailable=!claimOff && e.body.claimAvailable===true;claimURL=e.body.claimUrl;secrets.add(token);secrets.add(e.body.claimUrl);}
+   if(e.body?.claimToken) {token=e.body.claimToken;expiry=e.body.expiresAt;saved=false;claimAvailable=!claimOff && e.body.claimAvailable===true;claimURL=e.body.claimUrl;secrets.add(token);secrets.add(e.body.claimUrl);secrets.add(new URL(e.body.claimUrl).hash.slice(1));}
    if(e.body?.state==='browser_required') {claimURL=e.body.claimUrl;assert.equal(e.body.flowToken,undefined);}
    if(path==='/api/demo/claims') codeAllowed=e.status===202 && e.body?.state==='email_required';
    if(e.body?.flowToken) {flow=e.body.flowToken;secrets.add(flow);}

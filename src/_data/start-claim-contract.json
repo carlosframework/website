@@ -1,15 +1,15 @@
 {
-  "producerCommit": "0eea2abb6e7ae1a396c0377637929bfabde92d12",
+  "producerCommit": "d3266e8e6fbbad5367453a9d75ed016182b84a84",
   "producerMerged": true,
   "producerPlan": "2026-11-04-agent-start-demo-3-claim",
-  "routesEvidence": "internal/console/apidemo.go:269-291",
-  "availabilityEvidence": "internal/console/apidemo.go:471-475; internal/console/demo_claim_auth.go:19-27; internal/console/demo_claim_ready.go:15-73; internal/console/demo_claim_auth.go:152-161; internal/console/demo_claim_page.go:284-294",
+  "routesEvidence": "internal/console/routedecls.go:1225-1247",
+  "availabilityEvidence": "internal/console/apidemo.go:497-502; internal/console/demo_claim_auth.go:19-27; internal/console/demo_claim_ready.go:50-135; internal/console/demo_claim_auth.go:171-183; internal/console/demo_claim_page.go:455-465",
   "limits": {
     "jsonBytes": 4096,
     "proofSeconds": 900,
     "transferSeconds": 300,
     "statusAfterOriginalExpirySeconds": 86400,
-    "evidence": "internal/console/demo_claim_auth.go:69-116; internal/console/demo_claim_store.go:126-132,194-197,248-264",
+    "evidence": "internal/console/demo_claim_auth.go:69-116; internal/console/demo_claim_store.go:135-141,203-206,262-278",
     "requestShape": "One JSON object; exact case-sensitive allowed keys only, string values only, no duplicate keys or trailing JSON. At most 4096 bytes.",
     "expiry": "Proof and selection expire at min(start + 15 minutes, original demo expiry); resend retains the same deadline. Transfer deadline is min(reservation + 5 minutes, original expiry). Committed recovery can continue. Reserved result reads expire at original expiry + 24 hours."
   },
@@ -18,7 +18,7 @@
     "path": "/api/demo/claims",
     "auth": "none",
     "request": {
-      "claimToken": "synthetic-demo-token",
+      "claimCode": "synthetic-claim-code",
       "email": "person@example.com"
     },
     "responses": [
@@ -34,7 +34,7 @@
         "status": 200,
         "body": {
           "state": "browser_required",
-          "claimUrl": "{{consoleOrigin}}/demo/claim#synthetic-demo-token"
+          "claimUrl": "{{consoleOrigin}}/demo/claim#synthetic-claim-code"
         }
       },
       {
@@ -86,13 +86,13 @@
         }
       }
     ],
-    "evidence": "internal/console/demo_claim_auth.go:53-63,115-213; internal/console/demo_claim_ready.go:34-42; internal/console/apidemo.go:227,293-310; internal/console/demo_claim_copy.go:13-20; internal/console/authcli.go:1249-1260; internal/console/demo_api_origin.go:34-63; internal/console/demo_claim_no_mailer_test.go:30-51",
+    "evidence": "internal/console/demo_claim_auth.go:53-63,115-235; internal/console/demo_claim_ready.go:88-107; internal/console/apidemo.go:227,269-308,466-502; internal/console/demo_store.go:397-423,443-470; internal/console/demo_claim_copy.go:15-22; internal/console/authcli.go:615-626; internal/console/demo_api_origin.go:34-63; internal/console/demo_claim_no_mailer_test.go:30-51",
     "resend": {
-      "claimToken": "synthetic-demo-token",
+      "claimCode": "synthetic-claim-code",
       "email": "person@example.com",
       "flowToken": "synthetic-flow-token"
     },
-    "semantics": "Initial call omits flowToken. Resend must retain the same demo token, email and unproved flow token; it does not extend expiry. claimAvailable:true does not promise an emailed code. Without a ready mailer, email-code starts return 503 before creating a flow, challenge or send; the shared send budgets are unchanged. Throttled or unsent email challenges still return 202, so delivery is not guaranteed. A 503 on claim start means this address cannot be claimed now. Do not ask for a code or make a new create. Retry at most once after any retry hint, within the five-minute wait bound, then explain. The demo keeps running with its original expiry. A Keymail address may instead get 200 browser_required without flowToken. Readiness verdicts are cached for 45 seconds."
+    "semantics": "Initial call omits flowToken. Resend must retain the same claim code, email and unproved flow token; it does not extend expiry. claimAvailable:true does not promise an emailed code. Without a ready mailer, email-code starts return 503 before creating a flow, challenge or send; the shared send budgets are unchanged. Throttled or unsent email challenges still return 202, so delivery is not guaranteed. A 503 on claim start means this address cannot be claimed now. Do not ask for a code or make a new create. Retry at most once after any retry hint, within the five-minute wait bound, then explain. The demo keeps running with its original expiry. A Keymail address may instead get 200 browser_required without flowToken. Readiness verdicts are cached for 45 seconds."
   },
   "verify": {
     "method": "POST",
@@ -213,7 +213,7 @@
         }
       }
     ],
-    "evidence": "internal/console/demo_claim_auth.go:215-257,327-364,476-485; internal/console/demo_claim_target.go:40-81,86-147,197,239-249,283-297; internal/console/plancaps_copy.go:13,16; internal/console/demo_claim_auth.go:53-63; internal/console/demo_claim_copy.go:4-20; internal/console/demo_api_origin.go:34-63",
+    "evidence": "internal/console/demo_claim_auth.go:237-286,356-398,510-520; internal/console/demo_claim_target.go:43-84,89-154,204,252-262,296-310; internal/console/plancaps_copy.go:13,16; internal/console/demo_claim_auth.go:53-63; internal/console/demo_claim_copy.go:6-22; internal/console/demo_api_origin.go:34-63",
     "accountResolution": "Zero memberships: create a personal account subject to normal caps. One: select it. Several: return every membership as id/name/role and require an explicit exact id. Reservation rechecks membership and owner/member permission; a role refusal is 404. Fresh successful reservations return reserved.",
     "proof": "Wrong, expired, consumed or throttled code returns the same 401 error. Proof creates no console session or CLI credential."
   },
@@ -306,7 +306,7 @@
         "when": "Configured API alias traffic from a trusted proxy lacks valid edge proof."
       }
     ],
-    "evidence": "internal/console/demo_claim_auth.go:335-383,476-485; internal/console/demo_claim_target.go:40-81,86-147,197,239-249,283-297; internal/console/demo_claim_store.go:159-166; internal/console/plancaps_copy.go:13,16; internal/console/demo_claim_auth.go:53-63; internal/console/demo_claim_copy.go:4-20; internal/console/demo_api_origin.go:34-63",
+    "evidence": "internal/console/demo_claim_auth.go:364-417,510-520; internal/console/demo_claim_target.go:43-84,89-154,204,252-262,296-310; internal/console/demo_claim_store.go:168-175; internal/console/plancaps_copy.go:13,16; internal/console/demo_claim_auth.go:53-63; internal/console/demo_claim_copy.go:6-22; internal/console/demo_api_origin.go:34-63",
     "semantics": "Exact account sqid only, never its name or MRU. Missing/empty, unknown, foreign or non-creating membership yields 404 text. Pre-reservation refusals preserve original expiry. Selection is not permanent success."
   },
   "status": {
@@ -428,12 +428,12 @@
         "when": "Configured API alias traffic from a trusted proxy lacks valid edge proof."
       }
     ],
-    "evidence": "internal/console/demo_claim_auth.go:385-420,476-485; internal/console/demo_claim_store.go:248-264; internal/console/demo_claim_transfer.go:68-208,683-760; internal/console/demo_claim_copy.go:13-18; internal/console/demo_api_origin.go:34-63",
+    "evidence": "internal/console/demo_claim_auth.go:419-454,510-520; internal/console/demo_claim_store.go:262-278; internal/console/demo_claim_transfer.go:79-234,744-821; internal/console/demo_claim_copy.go:15-20; internal/console/demo_api_origin.go:34-63",
     "semantics": "Result reads do not require Demo.Enabled, ClaimEnabled or readiness, but HostClaim/store gates still return 503. Bearer scheme is case-sensitive. Before reservation, email_required/account_required includes expiresAt but no account list. Only done becomes claimed; aborted is terminal failure. recoveryPending is true for committed or aborting. No HTTP Retry-After is set by the normal status reply; respect JSON retryAfter=2 and any longer HTTP hint. Stop automatic polling after five minutes and retain flowToken for later result reads."
   },
   "browser": {
     "method": "GET",
-    "path": "/demo/claim#<claimToken>",
+    "path": "/demo/claim#<claimCode>",
     "auth": "No bearer on GET; fragment is retained in the private console link, never sent in the HTTP request. The page exchanges it for a Secure HttpOnly SameSite=Lax browser cookie using same-origin forms, nonce and session CSRF.",
     "request": null,
     "responses": [
@@ -471,7 +471,7 @@
         "when": "HostClaim/store gate, random-token failure or backing-store error."
       }
     ],
-    "evidence": "internal/console/apidemo.go:288-291; internal/console/demo_claim_page.go:26-44,79-197,211-435,469-507; internal/console/templates/demo_claim.html:1-61; internal/console/static/demo_claim.js:3-27; internal/console/assets.go:36-45,67-73; internal/console/demo_claim_copy.go:13-20,33-89; internal/console/demo_claim_no_mailer_test.go:54-70; internal/console/server.go:3866-3878",
+    "evidence": "internal/console/routedecls.go:1241-1247; internal/console/demo_store.go:397-423; internal/console/demo_claim_page.go:80-114,149-361,375-610,644-748; internal/console/templates/demo_claim.html:1-259; internal/console/static/demo_claim.js:4-426; internal/console/assets.go:36-45,67-73; internal/console/demo_claim_copy.go:15-22,35-97; internal/console/demo_claim_no_mailer_test.go:54-70; internal/console/server.go:3772-3784",
     "semantics": "GET renders HTML without proving identity or reserving an app, including when admission is off. JavaScript clears the fragment before POST /demo/claim/intent, which creates the browser flow and redirects 303 to /demo/claim. Signed-out people enter email/code or use normal sign-in; Keymail continues OAuth. An email-code start without a ready mailer returns 503 HTML with unavailable before creating a challenge or sending mail. Keymail can still continue through a 303 to /auth/signin?next=%2Fdemo%2Fclaim. Signed-in identity is shown. Eligible owner/member accounts are shown with exact IDs; several require a choice, one is preselected, zero memberships require explicit personal-account confirmation. POST /demo/claim/select requires a valid session, nonce, CSRF and fresh auth before reservation; success redirects 303 to the page. Progress requires reload. Claimed HTML contains account ID, app and a permanent-URL link labelled Open app. Browser cookie is not an API flow token.",
     "forms": {
       "intent": {
@@ -529,8 +529,8 @@
       }
     },
     "credentialIssued": false,
-    "evidence": "internal/console/demo_claim_auth.go:476-485; internal/console/demo_claim_transfer.go:669-674,683-760",
-    "movedEvidence": "internal/console/demo_claim_transfer.go:673-674,722-732; internal/console/demo_claim_moved.go:79-152; internal/edge/demo.go:107-110; internal/edge/demo_moved.go:47-76",
+    "evidence": "internal/console/demo_claim_auth.go:510-520; internal/console/demo_claim_transfer.go:726-735,744-821",
+    "movedEvidence": "internal/console/demo_claim_transfer.go:734-735,783-793; internal/console/demo_claim_moved.go:97-170; internal/edge/demo.go:107-110; internal/edge/demo_moved.go:54-86",
     "method": "GET",
     "path": "/api/demo/claims/status",
     "auth": "Bearer <flowToken>",
@@ -546,15 +546,15 @@
           "error": "This demo token is invalid or no longer available."
         }
       },
-      "evidence": "internal/console/demo_claim_transfer.go:671; internal/console/apidemo.go:342-359,301-302; internal/console/demo_store.go:314-341"
+      "evidence": "internal/console/demo_claim_transfer.go:729-733; internal/console/apidemo.go:282-300,343-361; internal/console/demo_store.go:374-395,443-470"
     },
-    "cliEvidence": "auth.go:84-95,700-707,809-816; cli.go:2312-2333; deploy.go:135-172; docs/site/cli.md:11-20,52-64; internal/console/demo_claim_page.go:95-107; internal/console/demo_claim_copy.go:76-77",
+    "cliEvidence": "auth.go:84-115,708-721,912-919; cli.go:2321-2342; deploy.go:141-179; docs/site/cli.md:11-20,52-64; internal/console/demo_claim_page.go:165-228; internal/console/demo_claim_copy.go:76-86",
     "cli": "carlos auth login --console <consoleOrigin>; carlos auth whoami --console <consoleOrigin>; carlos deploy --console <consoleOrigin> --account-id <claimedAccountId> --app <claimedApp> ./shop-linux-arm64."
   },
   "availability": {
     "runtimeField": "claimAvailable",
     "required": "CARLOS_DEMO_APPS=1 and CARLOS_DEMO_CLAIM=1, no host-claim/store gate, and deployment readiness including Keymail OAuth. A merged producer alone does not enable claims. claimAvailable does not promise an emailed code; email-code starts require a ready mailer for that request.",
     "apiOrigin": "Configured API origin, default console origin; all four JSON claim endpoints are allowed by the edge alias. Browser links use the console origin.",
-    "evidence": "internal/demo/config.go:36-43; internal/console/demo_claim_ready.go:15-73; internal/edge/demo_api.go:37-52; internal/console/demo_api_origin.go:25-60; internal/console/emailsignin.go:101-126; internal/console/demo_claim_no_mailer_test.go:30-70"
+    "evidence": "internal/demo/config.go:36-43; internal/console/demo_claim_ready.go:50-135; internal/edge/demo_api.go:37-52; internal/console/demo_api_origin.go:25-60; internal/console/emailsignin.go:101-126; internal/console/demo_claim_no_mailer_test.go:30-70"
   }
 }
