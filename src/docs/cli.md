@@ -265,11 +265,30 @@ A change that adds an entry is checked against the deployment's boxes. An entry 
 
 The sizes are `small` (256 MiB of memory), `standard` (512 MiB), `large` (1 GiB) and `xlarge` (2 GiB), with CPU and IO to match. `carlos apps set --size` sets the app's size, and `--size default` goes back to the build's size. `carlos instances set --size` gives one instance a size of its own, and `--size default` makes it follow the app's size again. A size above `standard` is refused when it is more than a quarter of the memory on the smallest box the app can run on, or when one of those boxes reports no memory total.
 
-On your own fleet, an app can also use 4g, 6g, 8g, 12g, 16g, 24g, 32g, 48g, 96g or 192g, measured in GiB. These sizes are refused if the app can run anywhere else. An instance at one of them leaves its box at least 1 GiB or one eighth of the box's memory, whichever is larger, so a 32 GiB box can use 24g at most. Every box the app can run on must report its memory and run a release that supports these sizes. The console must also run that release. Sizes are limits, not reservations. The console warns when the sizes on one box add up to more than it can give. A deploy starts the new build beside the old one. The box needs free memory for the new build's full size. If it does not, the deploy does not start the new build and the old build keeps serving.
+On your own fleet, an app can also use 4g, 6g, 8g, 12g, 16g, 24g, 32g, 48g, 96g or 192g, measured in GiB. These sizes are refused if the app can run anywhere else. An instance at one of them leaves its box at least 1 GiB or one eighth of the box's memory, whichever is larger, so a 32 GiB box can use 24g at most. Every box the app can run on must report its memory and run a release that supports these sizes. The console must also run that release. Sizes are limits, not reservations. The console warns when the sizes on one box add up to more than it can give. A deploy starts the new build beside the old one. The box needs free memory for the new build's full size. If it does not, the deploy does not start the new build and the old build keeps serving. With more than one copy, every box needs room for both builds at once, so a fleet size may use at most half of a box's room: 12g on a 32 GiB box.
 
 After a size change, the command prints each box's memory committed to awake instances, out of its total. CPU and IO change at once. A larger size's memory applies when an instance next starts or is deployed. A smaller size applies only when the instance starts cold. Restart it to apply the new memory now. `carlos status --layout` shows the size each instance runs at.
 
-The console records a change, and the app's boxes apply it. A box in your own fleet usually picks up a policy change within about 6 minutes and at most about 11; a box that follows the deployment's change index does so within seconds; any other box takes up to about 33 minutes. `carlos apps show` prints the egress allow, the app's size, and every instance with a size of its own. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range.
+The console records the change and announces it. A box in your own fleet usually picks it up within seconds. If the announcement is missed or deferred, its 5-minute check picks it up usually within about 6 minutes, and at most about 11. A box that follows the change index picks it up within seconds. Any other box takes up to about 33 minutes. `carlos apps show` prints the egress allow, the app's size, and every instance with a size of its own. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range.
+
+On your own fleet, a system operator can also give one worker of a rootfs app a memory limit of its own. In every copy, that worker then runs in its own cgroup slice at that size, so it cannot take memory from web. Web keeps the app's size.
+
+```sh
+carlos apps set shop --process sidekiq --size 12g
+carlos apps set shop --process sidekiq --size ""
+```
+
+The size is one of `4g`, `6g`, `8g`, `12g`, `16g`, `24g`, `32g`, `48g`, `96g` or `192g`. `--size ""` clears it, for any worker, declared or not. A change applies at the worker's next start: a deploy, a restart or a crash. The console warns when web twice, as during a deploy, and the process sizes on one box add up to more than the box can give.
+
+The console refuses a process size for a worker the serving release does not declare, for web, release or console, and for an app that is not rootfs, runs on a platform box, or has a box under host claims or gVisor. Every instance of the app must first be labelled to a box (`carlos instances label`), and a sized app's instances cannot be created from a seed or an import. The console and every box must run v0.56.0 or later.
+
+Setting the first process size is permanent for the deployment: no console older than v0.56.0 can run on it again, even after every process size is cleared. If the command says the console floor is not confirmed, run it again.
+
+`carlos apps show` prints the process sizes and marks one the serving release does not declare. When the published policy and the console's settings differ, it says how: not published yet, dropped by an older console, republished at a revision, or removed. While an older console holds the policy writer lease, a drop is found only when someone reads the policy, and it is put back once a newer console holds the lease.
+
+If you restore the console's database from before a process size was set, the console removes the sizes the published policies still carry, and `carlos apps show` lists them as removed. Set them again to put them back.
+
+Under host claims, no worker runs. If a worker slice still holds a process on such a box, the box refuses to start the instance and cannot finish stopping it. Both errors name the slice. The platform does not remove it. As root on that box, run `systemctl stop <slice name>`, then start the instance again.
 
 #### Interactive sessions
 
@@ -1505,6 +1524,8 @@ When a box refuses an instance's config, REASON in `carlos instances list` says 
 
 For a rootfs app, RUNTIME says `rootfs`, or `rootfs, hibernates` for an instance that sleeps when idle. WORKERS counts the instance's running workers out of the ones it declares, and names a worker that keeps crashing. A binary instance shows `binary` and a dash.
 
+For an app with process sizes, `carlos instances list` adds PROCESS-SIZES, the size given to each worker (`sidekiq:12g`), and PROCESS-IN-FORCE, what the box reports: `sidekiq:12g`, `sidekiq:8g>12g` while a new size waits for the worker's next start, `sidekiq:?` when its slice cannot be read, or `sidekiq:shared` when the worker has a size but no slice of its own at that size.
+
 `--environment <e>` on `create`, and `set-environment` on a route that
 already exists, bind one instance to one of the app's named config bundles.
 This matters most for a route standing **alongside** a live one. Config is
@@ -2192,16 +2213,22 @@ The box picks a change up within seconds of the next converge tick.
 ```text
 usage: carlos reserved <show|set|clear> [flags]
 
-  show  -app <a>  the app's reserved headers and private paths
-  set   -app <a> [-header <name>]... [-path </prefix>]...
-                  replace the list you name; the other stays as it is
-  clear -app <a>  remove both lists
+  show  -app <a>  the app's reserved headers, private paths and CDN setting
+  set   -app <a> [-header <name>]... [-path </prefix>]... [-cdn-ip on|off]
+                  replace what you name; the rest stays as it is
+  clear -app <a>  remove both lists and turn -cdn-ip off
 
   -header <name>  a request header only the app's own callers may send,
                   such as X-Internal-Token. End it with * to reserve every
                   header that starts with it, such as X-Internal-*
   -path </prefix> a path the app only answers for its own callers, such as
                   /internal. Visitors get 404 for it and everything under it
+  -cdn-ip on|off  on passes CF-Connecting-IP and True-Client-IP from your
+                  CDN to the app. Turn it on only when every request comes
+                  through that CDN: anyone else can send these headers too.
+                  They only arrive on requests the CDN sends to the box that
+                  runs the app; a request another box passes on has none.
+                  Off by default, so the edge removes them
 
   -account    <a>       account (sqid or name; default "ops")
   -account-id <id>      account sqid, matched as a sqid ONLY
@@ -2209,8 +2236,9 @@ usage: carlos reserved <show|set|clear> [flags]
 
 Signed-in only (carlos auth login). The edge removes reserved headers from
 every request to the app, including requests from the app's own processes,
-and answers 404 for private paths before the app sees them. Boxes pick a
-change up within about 6 minutes.
+and answers 404 for private paths before the app sees them. It always
+removes the headers a visitor could send to claim an address, such as
+X-Real-IP and Client-IP. Boxes pick a change up within about 6 minutes.
 ```
 
 ### carlos logs
@@ -3731,6 +3759,8 @@ The REGION column names where each route or box runs, such as London (UK).
 
 The `SIZE` column is the size an awake nested instance runs at: `swap` while a deploy is swapping it, `?` when its box could not read it, and `-` for anything else. `standard>large` means it runs at standard and its policy asks for large; a note under the table says when that takes effect. The `EGRESS` column is the instance's egress allow as its box applies it. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range. A word after `!` means the allow is not in force: `failing`, `policy unreadable`, `policy unverifiable`, `policy expired`, `box not wholly nested`, `not yet supported under claims`, or `refused` when the box dropped an entry. `REASON` gives the detail after `egress:`.
 
+With process sizes, SIZE under `--layout` shows the web size and then each sized worker's, such as `12g sidekiq:12g`. `shared` means the worker has a size set but no slice of its own at that size; it may be running in its copy's slice, not running, or on a box that does not know process sizes. It takes the size at its next start on a box that knows it.
+
 A box that runs `nested` instances beside `flat`, `foreign` or `external`
 ones gets a warning after the table. Each of those still shares the agent's
 user and view of `/data`, so the nested ones on that box are not isolated
@@ -4062,7 +4092,7 @@ The migration census reads the backfill plan `backfill-collect` wrote. It report
 carlos system pdf status
 ```
 
-System operators (`CARLOS_SYSTEM_OPERATORS`) and store operators (`CARLOS_STORE_OPERATORS`) can run this read-only command.
+System operators (`CARLOS_SYSTEM_OPERATORS`) and store operators (`CARLOS_STORE_OPERATORS`) can run this read-only command. It shows whether the PDF engine answers, the limits the console is using, how many requests are running now, and the last 24 hours' results.
 
 #### carlos system media status
 
