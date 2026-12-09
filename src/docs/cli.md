@@ -265,11 +265,30 @@ A change that adds an entry is checked against the deployment's boxes. An entry 
 
 The sizes are `small` (256 MiB of memory), `standard` (512 MiB), `large` (1 GiB) and `xlarge` (2 GiB), with CPU and IO to match. `carlos apps set --size` sets the app's size, and `--size default` goes back to the build's size. `carlos instances set --size` gives one instance a size of its own, and `--size default` makes it follow the app's size again. A size above `standard` is refused when it is more than a quarter of the memory on the smallest box the app can run on, or when one of those boxes reports no memory total.
 
-On your own fleet, an app can also use 4g, 6g, 8g, 12g, 16g, 24g, 32g, 48g, 96g or 192g, measured in GiB. These sizes are refused if the app can run anywhere else. An instance at one of them leaves its box at least 1 GiB or one eighth of the box's memory, whichever is larger, so a 32 GiB box can use 24g at most. Every box the app can run on must report its memory and run a release that supports these sizes. The console must also run that release. Sizes are limits, not reservations. The console warns when the sizes on one box add up to more than it can give. A deploy starts the new build beside the old one. The box needs free memory for the new build's full size. If it does not, the deploy does not start the new build and the old build keeps serving.
+On your own fleet, an app can also use 4g, 6g, 8g, 12g, 16g, 24g, 32g, 48g, 96g or 192g, measured in GiB. These sizes are refused if the app can run anywhere else. An instance at one of them leaves its box at least 1 GiB or one eighth of the box's memory, whichever is larger, so a 32 GiB box can use 24g at most. Every box the app can run on must report its memory and run a release that supports these sizes. The console must also run that release. Sizes are limits, not reservations. The console warns when the sizes on one box add up to more than it can give. A deploy starts the new build beside the old one. The box needs free memory for the new build's full size. If it does not, the deploy does not start the new build and the old build keeps serving. With more than one copy, every box needs room for both builds at once, so a fleet size may use at most half of a box's room: 12g on a 32 GiB box.
 
 After a size change, the command prints each box's memory committed to awake instances, out of its total. CPU and IO change at once. A larger size's memory applies when an instance next starts or is deployed. A smaller size applies only when the instance starts cold. Restart it to apply the new memory now. `carlos status --layout` shows the size each instance runs at.
 
-The console records a change, and the app's boxes apply it. A box in your own fleet usually picks up a policy change within about 6 minutes and at most about 11; a box that follows the deployment's change index does so within seconds; any other box takes up to about 33 minutes. `carlos apps show` prints the egress allow, the app's size, and every instance with a size of its own. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range.
+The console records the change and announces it. A box in your own fleet usually picks it up within seconds. If the announcement is missed or deferred, its 5-minute check picks it up usually within about 6 minutes, and at most about 11. A box that follows the change index picks it up within seconds. Any other box takes up to about 33 minutes. `carlos apps show` prints the egress allow, the app's size, and every instance with a size of its own. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range.
+
+On your own fleet, a system operator can also give one worker of a rootfs app a memory limit of its own. In every copy, that worker then runs in its own cgroup slice at that size, so it cannot take memory from web. Web keeps the app's size.
+
+```sh
+carlos apps set shop --process sidekiq --size 12g
+carlos apps set shop --process sidekiq --size ""
+```
+
+The size is one of `4g`, `6g`, `8g`, `12g`, `16g`, `24g`, `32g`, `48g`, `96g` or `192g`. `--size ""` clears it, for any worker, declared or not. A change applies at the worker's next start: a deploy, a restart or a crash. The console warns when web twice, as during a deploy, and the process sizes on one box add up to more than the box can give.
+
+The console refuses a process size for a worker the serving release does not declare, for web, release or console, and for an app that is not rootfs, runs on a platform box, or has a box under host claims or gVisor. Every instance of the app must first be labelled to a box (`carlos instances label`), and a sized app's instances cannot be created from a seed or an import. The console and every box must run v0.56.0 or later.
+
+Setting the first process size is permanent for the deployment: no console older than v0.56.0 can run on it again, even after every process size is cleared. If the command says the console floor is not confirmed, run it again.
+
+`carlos apps show` prints the process sizes and marks one the serving release does not declare. When the published policy and the console's settings differ, it says how: not published yet, dropped by an older console, republished at a revision, or removed. While an older console holds the policy writer lease, a drop is found only when someone reads the policy, and it is put back once a newer console holds the lease.
+
+If you restore the console's database from before a process size was set, the console removes the sizes the published policies still carry, and `carlos apps show` lists them as removed. Set them again to put them back.
+
+Under host claims, no worker runs. If a worker slice still holds a process on such a box, the box refuses to start the instance and cannot finish stopping it. Both errors name the slice. The platform does not remove it. As root on that box, run `systemctl stop <slice name>`, then start the instance again.
 
 #### Interactive sessions
 
@@ -1505,6 +1524,8 @@ When a box refuses an instance's config, REASON in `carlos instances list` says 
 
 For a rootfs app, RUNTIME says `rootfs`, or `rootfs, hibernates` for an instance that sleeps when idle. WORKERS counts the instance's running workers out of the ones it declares, and names a worker that keeps crashing. A binary instance shows `binary` and a dash.
 
+For an app with process sizes, `carlos instances list` adds PROCESS-SIZES, the size given to each worker (`sidekiq:12g`), and PROCESS-IN-FORCE, what the box reports: `sidekiq:12g`, `sidekiq:8g>12g` while a new size waits for the worker's next start, `sidekiq:?` when its slice cannot be read, or `sidekiq:shared` when the worker has a size but no slice of its own at that size.
+
 `--environment <e>` on `create`, and `set-environment` on a route that
 already exists, bind one instance to one of the app's named config bundles.
 This matters most for a route standing **alongside** a live one. Config is
@@ -2192,16 +2213,22 @@ The box picks a change up within seconds of the next converge tick.
 ```text
 usage: carlos reserved <show|set|clear> [flags]
 
-  show  -app <a>  the app's reserved headers and private paths
-  set   -app <a> [-header <name>]... [-path </prefix>]...
-                  replace the list you name; the other stays as it is
-  clear -app <a>  remove both lists
+  show  -app <a>  the app's reserved headers, private paths and CDN setting
+  set   -app <a> [-header <name>]... [-path </prefix>]... [-cdn-ip on|off]
+                  replace what you name; the rest stays as it is
+  clear -app <a>  remove both lists and turn -cdn-ip off
 
   -header <name>  a request header only the app's own callers may send,
                   such as X-Internal-Token. End it with * to reserve every
                   header that starts with it, such as X-Internal-*
   -path </prefix> a path the app only answers for its own callers, such as
                   /internal. Visitors get 404 for it and everything under it
+  -cdn-ip on|off  on passes CF-Connecting-IP and True-Client-IP from your
+                  CDN to the app. Turn it on only when every request comes
+                  through that CDN: anyone else can send these headers too.
+                  They only arrive on requests the CDN sends to the box that
+                  runs the app; a request another box passes on has none.
+                  Off by default, so the edge removes them
 
   -account    <a>       account (sqid or name; default "ops")
   -account-id <id>      account sqid, matched as a sqid ONLY
@@ -2209,8 +2236,9 @@ usage: carlos reserved <show|set|clear> [flags]
 
 Signed-in only (carlos auth login). The edge removes reserved headers from
 every request to the app, including requests from the app's own processes,
-and answers 404 for private paths before the app sees them. Boxes pick a
-change up within about 6 minutes.
+and answers 404 for private paths before the app sees them. It always
+removes the headers a visitor could send to claim an address, such as
+X-Real-IP and Client-IP. Boxes pick a change up within about 6 minutes.
 ```
 
 ### carlos logs
@@ -2797,6 +2825,179 @@ reads its configuration from `/etc/carlos/host.env`:
 `CARLOS_RELAY_DENY_CIDRS` (peer ranges it refuses, on top of the private
 ones it always refuses), `CARLOS_AWS_REGION`, `CARLOS_RELAY_MASTERS_PATH`,
 and the `CARLOS_RELAY_LIMIT_*` family.
+
+### carlos inference
+
+The inference gateway lets your apps call language models without a model
+provider key of their own. One platform box per deployment runs it as
+`carlos-inference.service`, with the replicator
+`carlos-inference-litestream.service` beside it. The inference guide
+explains how apps call it.
+
+```sh
+carlos inference enable -app shop
+carlos inference status -app shop
+carlos inference models
+carlos inference disable -app shop
+```
+
+`enable` gives an app a key for the gateway. The key is added to the app's
+config as `CARLOS_INFERENCE`. Each route picks it up when the platform
+restarts it with the new config. A hibernating route gets it when it wakes.
+`status -app` shows which routes are running with the current key. `status`
+shows the account's inference currency, balance, open grants, and credits
+the gateway has not applied. `models` lists the models the account can
+call, their prices per million tokens in that currency, and each model's
+default and maximum `max_completion_tokens`. `disable` retires the key. The
+gateway stops accepting it within about a minute when it can read the
+bucket; if it cannot, `disable` shows how long it may take. The
+[inference guide](inference.md) explains how an app calls the gateway.
+
+`enable`, `disable`, `models`, and `status` without `-app` require you to
+sign in with `carlos auth login`. App and service credentials cannot run
+them. `status -app` also accepts an admin credential.
+
+While inference is enabled for an app, you cannot rename it or move it to
+another account. Disable it and wait for `status` to show it disabled.
+Enabling it again gives the app a new key.
+
+If `status` prints `bundle drifted: run disable then enable`, the app's
+`CARLOS_INFERENCE` was changed outside the console, for example with
+`carlos secrets set`. The console keeps only a hash of the key, so it
+cannot restore the old key. Disable and enable the app to issue a new one.
+
+**Operator commands.** These require an address on
+`CARLOS_SYSTEM_OPERATORS`.
+
+```sh
+carlos inference alias set fast -vendor fast-vendor -model small-1 -input-cap 100000 -max-tokens 4096 -max-tokens-cap 16384
+carlos inference price set -alias fast -currency eur -input 0.15 -output 0.60
+carlos inference price set -alias fast -vendor -input 0.10 -output 0.40
+carlos inference credit -account k3x9a -amount 25 -note "first top-up"
+```
+
+`alias set` defines the model name apps can request and the vendor's model
+behind it. A reasoning model also needs `-reasoning`, `-efforts`, and
+`-reasoning-in-cap`. The last flag confirms that the vendor counts
+reasoning tokens inside `max_completion_tokens`. `price set` sets what an
+alias costs per million tokens in one currency. With `-vendor`, it records
+what the vendor charges you, in usd. An alias without a price in an
+account's currency is hidden from that account.
+
+`credit` adds an entry to an account's balance. A negative amount corrects
+an earlier entry. The first credit fixes the account's inference currency,
+which cannot change afterwards. By default, it uses the account's billing
+currency; `-currency` sets a different one. `credit` waits up to two
+minutes for the gateway to apply the entry and prints the new balance. If
+it prints `pending`, the credit is saved and the gateway will apply it
+later. To check again, run `carlos inference credit wait <id>` with the id
+printed on the first line of the original `credit` command.
+
+**After a console restore or move.** Run
+`carlos inference authority recover` after every restore of `console.db`
+and every console move. This step is required. If the console finds a newer
+list in the bucket than its database knows about, it publishes nothing,
+refuses `enable` and new credits, and `status` prints
+`console behind the bucket: run carlos inference authority recover`. The
+gateway keeps serving the last published list for at most an hour, then
+stops. Run `recover` even if the console does not look behind: an older
+replayed list can hide a restore.
+
+Without `-confirm`, `recover` shows its plan and changes nothing. The plan
+lists the app keys it will retire, the credits and account currencies it
+will import from the signed list in the bucket, and the aliases and prices
+it will sign as they stand. With `-confirm`, it retires every app key,
+imports those entries, and publishes. No key from before the restore will
+work again. Tell each listed app's owner to run
+`carlos inference enable -app <app>`. `recover` refuses without changing
+anything if an account's currency or a credit differs between the console
+and the signed list.
+
+```sh
+carlos inference restore confirm
+carlos inference restore confirm -accept 3f9a0c1d2e4b5a69
+```
+
+The two units run `serve` and `replicate`; you do not type those commands.
+The command you run is `restore confirm`, as root on the gateway box. The
+gateway starts with its database pending and serves nothing until you
+confirm it. This applies after the first start, any restore and any move.
+
+With no flag, the command prints the database facts beside the newest
+heartbeats and the credits in the signed authority object. It then prints
+the exact command to confirm the database. Use the printed fingerprint with
+`-accept` to confirm the facts you checked.
+
+On first start, the replica is empty, so the gateway creates an empty
+database. It is pending like any other database; confirm it once.
+
+**Restoring the database.** Use these steps for every restore, including a
+rollback on the same box or recovery after a loss:
+
+1. Stop both units with one command:
+   `systemctl stop carlos-inference carlos-inference-litestream`. The
+   gateway stops first and commits its final settlements. The replicator
+   then waits for the replica to hold the final write.
+2. Run `systemctl show -p Result --value carlos-inference-litestream`. It
+   must print `success`. If it prints anything else, delete nothing. Start
+   both units, fix the box's access to the deployment bucket, then return to
+   step 1.
+3. In `/var/lib/carlos-inference`, remove `inference.db`,
+   `inference.db-wal`, `inference.db-shm` and `inference.db.home`, then
+   start both units. The gateway restores the database from the replica.
+4. Run `carlos inference restore confirm`, check the facts, then run it
+   again with `-accept`.
+
+Removing `inference.db.home` marks the restored file as unconfirmed. If you
+put a copy in place by hand and keep that file, the gateway still detects
+the change, unless the copy was taken within 10 seconds before an unclean
+stop.
+
+**Moving the gateway to another box.**
+
+1. On the old box, take steps 1 and 2 above.
+2. On the old box, remove the database files as in step 3 and remove
+   `/etc/carlos-inference/vendor-key`. Remove both: the key alone does not
+   stop a second gateway from replicating.
+3. On the new box, stage the vendor key at
+   `/etc/carlos-inference/vendor-key` with mode 0640 and owner
+   `root:carlos-inference`. Then start both units. The gateway finds no
+   database and restores it from the replica.
+4. On the new box, run `carlos inference restore confirm`, check the facts,
+   then run it again with `-accept`.
+5. On the new box, add the registry route row that lets the edge reach the
+   gateway at `inference.<domain>`: address `127.0.0.1:8470`, kind
+   `service`, unit `carlos-inference.service`, hibernation off. Check that
+   the row is there before you move the `A` record.
+6. Set the console's `CONSOLE_INFERENCE_BOX` to the new box's label shown in
+   the printout, then move the `A` record for `inference.<domain>` to the
+   new box.
+
+Open grants move with the database. Task tokens keep working once the `A`
+record has moved.
+
+**A box with `CARLOS_DEPLOYMENT_DIR`.** The gateway needs a deployment
+bucket, so it does not run on a directory store.
+
+**Dev only: a fake model provider.** To run the gateway on a dev box
+without a real provider key, start the fake provider on a loopback address:
+
+```sh
+carlos inference fake-vendor -listen 127.0.0.1:9911
+```
+
+It answers every chat completion with the same short reply and its token
+usage, and never calls a real provider. Name it in the vendor key file
+with a plain `http://` URL, which the gateway accepts only for a loopback
+address:
+
+```json
+{"v": 1, "vendors": {"fake": {"base_url": "http://127.0.0.1:9911/v1", "key": "dev", "caps": {}}}}
+```
+
+Then point an alias at it with `-vendor fake`. The command refuses any
+address that is not a loopback IP, such as `0.0.0.0` or a hostname. Do not
+run it on a production box.
 
 ### carlos email
 
@@ -3731,6 +3932,8 @@ The REGION column names where each route or box runs, such as London (UK).
 
 The `SIZE` column is the size an awake nested instance runs at: `swap` while a deploy is swapping it, `?` when its box could not read it, and `-` for anything else. `standard>large` means it runs at standard and its policy asks for large; a note under the table says when that takes effect. The `EGRESS` column is the instance's egress allow as its box applies it. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range. A word after `!` means the allow is not in force: `failing`, `policy unreadable`, `policy unverifiable`, `policy expired`, `box not wholly nested`, `not yet supported under claims`, or `refused` when the box dropped an entry. `REASON` gives the detail after `egress:`.
 
+With process sizes, SIZE under `--layout` shows the web size and then each sized worker's, such as `12g sidekiq:12g`. `shared` means the worker has a size set but no slice of its own at that size; it may be running in its copy's slice, not running, or on a box that does not know process sizes. It takes the size at its next start on a box that knows it.
+
 A box that runs `nested` instances beside `flat`, `foreign` or `external`
 ones gets a warning after the table. Each of those still shares the agent's
 user and view of `/data`, so the nested ones on that box are not isolated
@@ -4062,7 +4265,7 @@ The migration census reads the backfill plan `backfill-collect` wrote. It report
 carlos system pdf status
 ```
 
-System operators (`CARLOS_SYSTEM_OPERATORS`) and store operators (`CARLOS_STORE_OPERATORS`) can run this read-only command.
+System operators (`CARLOS_SYSTEM_OPERATORS`) and store operators (`CARLOS_STORE_OPERATORS`) can run this read-only command. It shows whether the PDF engine answers, the limits the console is using, how many requests are running now, and the last 24 hours' results.
 
 #### carlos system media status
 
