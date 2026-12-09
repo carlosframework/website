@@ -519,13 +519,7 @@
               "state": "open"
             }
           ],
-          "docs": [
-            "/docs/cli#carlos-inference",
-            "/docs/inference#what-your-app-receives",
-            "/docs/inference#calling-a-model",
-            "/docs/inference#fields",
-            "/docs/inference#messages"
-          ],
+          "docs": [],
           "credit": [
             {
               "person": "Paul Campbell",
