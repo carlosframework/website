@@ -3,6 +3,425 @@
   "repo": "https://amadan.net/carlos/platform",
   "releases": [
     {
+      "tag": "v0.57.1",
+      "date": "2026-12-11",
+      "sha": "631d1546f5b738c05d2ee02b36381e35b2da8d44",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.57.1",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **Security fixes in Go's HTTP code.** The platform is now built with Go 1.26.12 and the latest golang.org/x/net. They fix five problems published on 8 December that let a visitor make a server use too much memory or CPU, including one in the reverse proxy every request passes through. There is nothing to change on your side.\n- **Early refusals of large uploads can take a second longer.** Some clients, curl among them, ask before sending a large upload and wait up to a second for the go-ahead. When your app refuses such an upload before reading it, for example with a 401 or 413, that refusal now reaches the client after this wait rather than at once. HTTP/2 requests are not affected.\n\n#### For operators\n\n- **Roll order.** Roll your development deployment first, then production. Within each, roll the console first, then the boxes.\n- **Builds move to Go 1.26.12.** CI and release builds now use Go 1.26.12 instead of 1.26.10. Go 1.26.11 hung the edge when an app refused an upload early, which is why builds stayed on 1.26.10; 1.26.12 no longer hangs. The demo build toolchain is unchanged.\n- **Rolling back.** You can roll back to v0.57.0, but it brings the five Go problems back."
+      },
+      "changes": [
+        {
+          "sha": "631d1546f5b738c05d2ee02b36381e35b2da8d44",
+          "date": "2026-12-11",
+          "subject": "console tests: migrate a template database once per process",
+          "branch": "console-test-migrate-once",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/console-test-migrate-once",
+          "commits": 2,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "5a0249da16f24afb461056e3869a6cc72bf08ff2",
+          "date": "2026-12-11",
+          "subject": "docs: links and mail on a custom domain (cli.md)",
+          "branch": "docs-custom-domain-links",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/docs-custom-domain-links",
+          "commits": 1,
+          "docs": [
+            "/docs/cli#what-an-instance-is-started-with",
+            "/docs/cli#links-and-mail-on-a-custom-domain",
+            "/docs/cli#carlos-email"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "e3b8dacd77587d347843a4ccbae66762d37169f3",
+          "date": "2026-12-11",
+          "subject": "README: release recipe as v0.57.0 was rolled",
+          "branch": "docs-release-recipe-v057",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/docs-release-recipe-v057",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "6538af0739be20bb4bdb8a6e42913d3953e430ab",
+          "date": "2026-12-11",
+          "subject": "go: build on go1.26.12 and x/net v0.64.0 (GO-2026-7037..7052)",
+          "branch": "go-1.26.12-xnet",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/go-1.26.12-xnet",
+          "commits": 3,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 897,
+              "title": "CI runner: main red on environment failures (cross-device TMPDIR, isolated root fixture, disk full)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "08faef252f1aaece4689cf8a064b08e3d993633f",
+          "date": "2026-12-10",
+          "subject": "changelog: regenerate through v0.57.0 (release step 11b)",
+          "branch": "changelog-v0.57.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.57.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "a677cfab88f2bf177c0ecf278c8d62700b92bd94",
+          "date": "2026-12-10",
+          "subject": "docs: media conversion live, media allowance for catalog 2026-12-10-v1",
+          "branch": "docs-media-allowance-1210",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/docs-media-allowance-1210",
+          "commits": 2,
+          "docs": [
+            "/docs/cli#carlos-store-credential",
+            "/docs/cli#carlos-media-convert",
+            "/docs/live-streams-bring-your-own-livekit#before-you-start",
+            "/docs/live-streams-bring-your-own-livekit#when-an-upload-fails",
+            "/docs/media-conversion#before-you-start"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "bf33de2671fd5fcf8c00a27787a6efa96eddb8d0",
+          "date": "2026-12-10",
+          "subject": "pdf: door health check and refusal reasons in pdf status (#1870)",
+          "branch": "pdf-health-1870",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/pdf-health-1870",
+          "commits": 5,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 1870,
+              "title": "PDF door: a health check that isn't counted as a refused render",
+              "state": "open"
+            },
+            {
+              "id": 1871,
+              "title": "Door health check: GET/POST pdf/health, authed, no slot/token/allowance/row",
+              "state": "closed"
+            },
+            {
+              "id": 1872,
+              "title": "Refused rows carry reason + requested route (additive migration)",
+              "state": "closed"
+            },
+            {
+              "id": 1873,
+              "title": "pdf status: refused by reason and by app/credential, --json",
+              "state": "closed"
+            },
+            {
+              "id": 1874,
+              "title": "Copy review (Paul) applied: CLI labels, docs, release-note draft",
+              "state": "closed"
+            },
+            {
+              "id": 1875,
+              "title": "Full gate, Astra review, fixes",
+              "state": "closed"
+            },
+            {
+              "id": 1876,
+              "title": "Describe branch, request review, progress on #1870",
+              "state": "closed"
+            },
+            {
+              "id": 1878,
+              "title": "Review: PDF door health check and refusal reasons (#1870)",
+              "state": "open"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-system-pdf-status",
+            "/docs/pdfs#checking-the-door",
+            "/docs/pdfs#routes",
+            "/docs/pdfs#setting-the-limits"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "bc3a56814a450383ff92cade8f0453e71a1b56a0",
+          "date": "2026-12-10",
+          "subject": "billing: catalog and book 2026-12-10-v1 fix the media numbers",
+          "branch": "pricing-fix-media-20261210",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/pricing-fix-media-20261210",
+          "commits": 2,
+          "docs": [
+            "/docs/plans#the-catalog"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "v0.57.0",
+      "date": "2026-12-10",
+      "sha": "51153c90e50f4b4f9a05331fb317db61c90ebf99",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.57.0",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **Custom domains work for apps in any region.** Attaching a domain to an app whose copies all ran outside the console's region made the domain a static site, and visitors saw \"static site unavailable\". The domain now points at the app wherever it runs. A domain already caught by this needs detaching and attaching again.\n- **`carlos logs -f` works on busy apps.** Following logs read every stored hour on each poll, so on a busy app every poll failed with a 502. A follow now reads only from where it left off, and each answer is capped at 900 KiB.\n- **Log lines are stored once.** When a box lost the reply to a log upload, it could store the same lines twice. It now retries that same upload instead. Each stored batch also holds lines from a single hour.\n- **The Releases tab shows what's live.** It marks the live build, the one before it and any build waiting for approval, and says who made the current build live. A promote or rollback waiting for approval appears as a card at the top of Releases and Overview.\n- **Starred apps have their own list again.** Your starred apps come first on the apps page, whatever state they are in, each with the star to unstar it.\n- **Worker counts update straight away.** After a deploy or restart of an app with workers, `carlos instances list` could show WORKERS 0/1 for about 6 minutes. It now updates as soon as a worker starts or stops.\n\n#### For operators\n\n- **Roll order.** Roll your development deployment first, then production. Within each, roll the console first, then the boxes.\n- **Find domains to re-attach.** A domain hit by the region bug answers 502 \"static site unavailable\" and shows as a static route in `carlos routes` for an app that ships binaries. Its owner detaches and attaches it once the console runs v0.57.0.\n- **Logs answers are capped.** The console trims a logs answer to 900 KiB unless the request asks for between 64 KiB and 16 MiB with `max_bytes`. Every CLI so far reads up to 1 MiB, so none needs updating.\n- **Rolling back.** You can roll back to v0.56.0. A console on v0.56.0 makes static routes for far apps' domains again."
+      },
+      "changes": [
+        {
+          "sha": "51153c90e50f4b4f9a05331fb317db61c90ebf99",
+          "date": "2026-12-10",
+          "subject": "console: domain attach aliases a far instance, not a static route",
+          "branch": "attach-no-silent-static",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/attach-no-silent-static",
+          "commits": 2,
+          "discussions": [
+            {
+              "id": 1877,
+              "title": "Domain attach makes a static route when the app runs outside the console's region",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "ef59b8396259472e574362f3172cac1d9a5f8737",
+          "date": "2026-12-09",
+          "subject": "logship: cut chunks at hour turns, ship each chunk once (#1830 B1)",
+          "branch": "feat/logship-hour-cut",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/feat%2Flogship-hour-cut",
+          "commits": 13,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 1830,
+              "title": "Busy apps: Errors, Availability and Logs time out (tail and rollups needed)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "bebdb8fce18a251aececf02ad8c615e7efe5ed9a",
+          "date": "2026-12-09",
+          "subject": "console: Releases tab marks live, before and proposed builds (#1776)",
+          "branch": "releases-tab-ux",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/releases-tab-ux",
+          "commits": 8,
+          "discussions": [
+            {
+              "id": 1776,
+              "title": "Releases tab: live build not marked, Make live on every row, pending promotes weak",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "0f560d8bba41079b23eb7b0cae675e4b1eed26d4",
+          "date": "2026-12-09",
+          "subject": "activator: report worker state changes promptly (#1865)",
+          "branch": "worker-report-1865",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worker-report-1865",
+          "commits": 4,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 1743,
+              "title": "Process formation: size and copies per process type within one app",
+              "state": "open"
+            },
+            {
+              "id": 1865,
+              "title": "WORKERS shows 0/1 after clearing a process size (#1743 drill)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "d3ae536ac362ad9f587303d93516dd1525970b75",
+          "date": "2026-12-09",
+          "subject": "console: bound logs follow to its cursor, cap answers at 900 KiB (#1830)",
+          "branch": "fix/logs-follow-size-cap",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/fix%2Flogs-follow-size-cap",
+          "commits": 6,
+          "discussions": [
+            {
+              "id": 1830,
+              "title": "Busy apps: Errors, Availability and Logs time out (tail and rollups needed)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "6efbcfc65c5eea4c8bedb4c0b2924d60f8b21387",
+          "date": "2026-12-09",
+          "subject": "changelog: regenerate through v0.56.0 (release step 10b)",
+          "branch": "changelog-v0.56.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.56.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "c25349f3a12001a5145bdc9fe78a9952da5d1c45",
+          "date": "2026-12-08",
+          "subject": "tests: replica rigs tick one probe at a time (#1833)",
+          "branch": "replica-rig-clock-1833",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/replica-rig-clock-1833",
+          "commits": 3,
+          "discussions": [
+            {
+              "id": 1833,
+              "title": "Flake: TestReplicaGapRequestsServedBySurvivor rig setup under race",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "3d28d25b6d90b03840a500fcb8f5490e6299bd7e",
+          "date": "2026-12-08",
+          "subject": "console: starred apps get their own list again",
+          "branch": "apps-list-starred-own-list",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/apps-list-starred-own-list",
+          "commits": 2,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "tag": "v0.56.0",
       "date": "2026-12-08",
       "sha": "b6e5b42ab8a46e234ca88dc82595a99979f352a2",
@@ -519,7 +938,13 @@
               "state": "open"
             }
           ],
-          "docs": [],
+          "docs": [
+            "/docs/cli#carlos-inference",
+            "/docs/inference#what-your-app-receives",
+            "/docs/inference#calling-a-model",
+            "/docs/inference#fields",
+            "/docs/inference#messages"
+          ],
           "credit": [
             {
               "person": "Paul Campbell",
@@ -33500,7 +33925,6 @@
           "date": "2026-09-15",
           "subject": "Allow trusted accounts to attach short platform app aliases",
           "branch": "fix/tito-platform-domains",
-          "branch_url": "https://amadan.net/carlos/platform/-/branch/fix%2Ftito-platform-domains",
           "commits": 2,
           "credit": [
             {
@@ -33702,15 +34126,7 @@
           "date": "2026-09-11",
           "subject": "Specify scoped maintenance worker enrollment and publication",
           "branch": "feat-maintenance-worker-identity",
-          "branch_url": "https://amadan.net/carlos/platform/-/branch/feat-maintenance-worker-identity",
           "commits": 5,
-          "discussions": [
-            {
-              "id": 132,
-              "title": "Authenticate maintenance workers and bind result publication",
-              "state": "open"
-            }
-          ],
           "credit": [
             {
               "person": "Paul Campbell"
@@ -33766,15 +34182,7 @@
           "date": "2026-09-11",
           "subject": "Share maintenance launch decoding with standalone consumers",
           "branch": "feat-launchctx-module",
-          "branch_url": "https://amadan.net/carlos/platform/-/branch/feat-launchctx-module",
           "commits": 2,
-          "discussions": [
-            {
-              "id": 131,
-              "title": "Share launch context parser with Home",
-              "state": "open"
-            }
-          ],
           "credit": [
             {
               "person": "Paul Campbell"
@@ -33786,15 +34194,7 @@
           "date": "2026-09-11",
           "subject": "Validate private maintenance launch contexts and checkpoint bindings",
           "branch": "feat-maintenance-worker",
-          "branch_url": "https://amadan.net/carlos/platform/-/branch/feat-maintenance-worker",
           "commits": 3,
-          "discussions": [
-            {
-              "id": 130,
-              "title": "Complete maintenance worker for Oficina provisioning",
-              "state": "open"
-            }
-          ],
           "credit": [
             {
               "person": "Paul Campbell"
@@ -34689,6 +35089,7 @@
           "date": "2026-08-29",
           "subject": "A trashed app's routes are retired on every box, and static platform hosts are steered by default",
           "branch": "trash-route-removal",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/trash-route-removal",
           "commits": 2,
           "docs": [
             "/docs/cli#carlos-steering"
@@ -34720,6 +35121,7 @@
           "date": "2026-08-29",
           "subject": "instances API: armed-regions endpoint + flat move views + the home region's name (#346)",
           "branch": "regions-endpoint",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/regions-endpoint",
           "commits": 2,
           "credit": [
             {
@@ -34735,6 +35137,7 @@
           "date": "2026-08-29",
           "subject": "moves: serial nudges — cut chain in seconds (#331 rehearsal measurement)",
           "branch": "move-serial-nudge",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/move-serial-nudge",
           "commits": 1,
           "credit": [
             {
@@ -34750,6 +35153,7 @@
           "date": "2026-08-29",
           "subject": "mirror: skip the lease's lock.json (#331 rehearsal catch)",
           "branch": "mirror-skips-the-lease",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/mirror-skips-the-lease",
           "commits": 1,
           "credit": [
             {
@@ -34765,6 +35169,7 @@
           "date": "2026-08-29",
           "subject": "Instance moves: two-phase, data-following residence moves (#331)",
           "branch": "instance-moves",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/instance-moves",
           "commits": 13,
           "credit": [
             {
@@ -34796,6 +35201,7 @@
           "date": "2026-08-28",
           "subject": "region at the door: armed-placement validation on instance create + CARLOS_REGION to exec children (#329)",
           "branch": "region-at-the-door",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/region-at-the-door",
           "commits": 2,
           "credit": [
             {
@@ -34856,6 +35262,7 @@
           "date": "2026-08-28",
           "subject": "Guard the provision-record lifecycle: creating, mutating or removing a record for a control-plane app transfers or destroys reconciler authority over its route. Removal refused outright; creation and mutation refuse a service principal only. Found mid-rollout — the console cannot become instance-backed until this exists.",
           "branch": "cp-instance-doors",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/cp-instance-doors",
           "commits": 3,
           "credit": [
             {
@@ -34912,6 +35319,7 @@
           "date": "2026-08-28",
           "subject": "instances API: served_by — observed per-instance placement from control/edges (#337)",
           "branch": "instances-served-by",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/instances-served-by",
           "commits": 1,
           "credit": [
             {
@@ -34971,6 +35379,7 @@
           "date": "2026-08-28",
           "subject": "R1 is three deliveries, not one — the root binary carries the adoption fix and roll-console.sh never touches it.",
           "branch": "runbook-r1-three-deliveries",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/runbook-r1-three-deliveries",
           "commits": 1,
           "credit": [
             {
@@ -35002,6 +35411,7 @@
           "date": "2026-08-28",
           "subject": "The console is an app: carlos deploy -app console, and a rollback that leaves the box running.",
           "branch": "console-as-an-app",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/console-as-an-app",
           "commits": 28,
           "docs": [
             "/docs/cli#carlos-apps"
@@ -35020,6 +35430,7 @@
           "date": "2026-08-28",
           "subject": "Count deliveries, and say when a topic is refused. Closes the first two of #270.",
           "branch": "ses-event-path",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ses-event-path",
           "commits": 1,
           "credit": [
             {
@@ -35051,6 +35462,7 @@
           "date": "2026-08-27",
           "subject": "Verify reconciles the configuration set in both directions, closing #272.",
           "branch": "mail-configset-reconcile",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/mail-configset-reconcile",
           "commits": 2,
           "credit": [
             {
@@ -35066,6 +35478,7 @@
           "date": "2026-08-27",
           "subject": "Grant before bind: domains add must not 554 the app it repairs.",
           "branch": "mail-refresh-policies",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/mail-refresh-policies",
           "commits": 1,
           "credit": [
             {
@@ -35081,6 +35494,7 @@
           "date": "2026-08-27",
           "subject": "pipelines v2 follow-ups: ratchet-backed bake verdicts, one-channel canary visibility, execution re-checks",
           "branch": "pipelines-v2-residuals",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/pipelines-v2-residuals",
           "commits": 9,
           "credit": [
             {
@@ -35192,6 +35606,7 @@
           "date": "2026-08-26",
           "subject": "edges file: delegated customer wildcards are published and loaded on every edge (#305)",
           "branch": "delegated-wildcards-deployment",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/delegated-wildcards-deployment",
           "commits": 3,
           "credit": [
             {
@@ -35220,6 +35635,7 @@
           "date": "2026-08-26",
           "subject": "economics: what backhaul costs us — meters, pages, API and CLI (#288)",
           "branch": "hop-reader",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/hop-reader",
           "commits": 3,
           "docs": [
             "/docs/cli#carlos-economics"
@@ -35238,6 +35654,7 @@
           "date": "2026-08-26",
           "subject": "edges file: publish attached custom domains under their own names (#287)",
           "branch": "aliases-in-edges-file",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/aliases-in-edges-file",
           "commits": 3,
           "credit": [
             {
@@ -35253,6 +35670,7 @@
           "date": "2026-08-26",
           "subject": "domains: the per-box health stamps run on every box again (#303)",
           "branch": "domains-health-per-box",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/domains-health-per-box",
           "commits": 4,
           "credit": [
             {
@@ -35268,6 +35686,7 @@
           "date": "2026-08-26",
           "subject": "docs: carlosframework.com/docs — the corpus, six gates, and the CLI reference",
           "branch": "docs",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/docs",
           "commits": 16,
           "docs": [
             "/docs/cli#your-apps",
@@ -35290,6 +35709,7 @@
           "date": "2026-08-26",
           "subject": "edge: wildcard parents are derived from the deployment's hosts, not the box's (#300)",
           "branch": "wildcard-parents-deployment",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/wildcard-parents-deployment",
           "commits": 3,
           "credit": [
             {
@@ -35305,6 +35725,7 @@
           "date": "2026-08-25",
           "subject": "registry: SnapshotFingerprint ignores the box's own scheduling stamps (#207)",
           "branch": "snapshot-fingerprint-churn",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/snapshot-fingerprint-churn",
           "commits": 1,
           "credit": [
             {
@@ -35320,6 +35741,7 @@
           "date": "2026-08-25",
           "subject": "certsync: the issuer backfills pre-existing certs into control/certs/ (#291)",
           "branch": "cert-backfill",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/cert-backfill",
           "commits": 3,
           "credit": [
             {
@@ -35335,6 +35757,7 @@
           "date": "2026-08-24",
           "subject": "edge: wildcard parents from provisioned routes too (region edges served no wildcards)",
           "branch": "wildcard-parents-provisioned",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/wildcard-parents-provisioned",
           "commits": 1,
           "credit": [
             {
@@ -35350,6 +35773,7 @@
           "date": "2026-08-24",
           "subject": "host: the domains reconcile is a housekeeper duty (one writer per deployment)",
           "branch": "domains-loop-housekeeper-duty",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/domains-loop-housekeeper-duty",
           "commits": 1,
           "credit": [
             {
@@ -35378,6 +35802,7 @@
           "date": "2026-08-24",
           "subject": "A static site gets a URL from the CLI, and a route's channel can change",
           "branch": "static-cli",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/static-cli",
           "commits": 8,
           "credit": [
             {
@@ -35409,6 +35834,7 @@
           "date": "2026-08-24",
           "subject": "multi-region: backhaul egress ruling (cap + hop metering) and the #277 cert-gate fix",
           "branch": "egress-and-minting-rulings",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/egress-and-minting-rulings",
           "commits": 12,
           "credit": [
             {
@@ -35424,6 +35850,7 @@
           "date": "2026-08-23",
           "subject": "Retire the GitHub workflow: amadan CI is the gate now",
           "branch": "retire-github-ci",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/retire-github-ci",
           "commits": 1,
           "credit": [
             {
@@ -35439,6 +35866,7 @@
           "date": "2026-08-23",
           "subject": "amadan CI: port the minio-contract job, without a container runtime",
           "branch": "amadan-ci-minio",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/amadan-ci-minio",
           "commits": 1,
           "credit": [
             {
@@ -35454,6 +35882,7 @@
           "date": "2026-08-23",
           "subject": "amadan CI: one definition of the gate, so gofmt is actually checked",
           "branch": "amadan-ci-one-definition",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/amadan-ci-one-definition",
           "commits": 1,
           "credit": [
             {
@@ -35469,6 +35898,7 @@
           "date": "2026-08-23",
           "subject": "amadan CI: cross-compile all five targets, not three",
           "branch": "amadan-ci-cross5",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/amadan-ci-cross5",
           "commits": 1,
           "credit": [
             {
@@ -35497,6 +35927,7 @@
           "date": "2026-08-23",
           "subject": "Grants the configuration set the credential sends through, closing #271.",
           "branch": "fix-configset-policy",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/fix-configset-policy",
           "commits": 1,
           "credit": [
             {
@@ -35542,6 +35973,7 @@
           "date": "2026-08-23",
           "subject": "email status names a verified domain that emits no SES events, and fixes a latent nil-deref on a nil RegionState.",
           "branch": "ses-ingest-fix",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ses-ingest-fix",
           "commits": 1,
           "credit": [
             {
@@ -35557,6 +35989,7 @@
           "date": "2026-08-23",
           "subject": "Console Email card on the app Settings tab, mirroring StoreCard.",
           "branch": "console-mail-card",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/console-mail-card",
           "commits": 1,
           "credit": [
             {
@@ -35572,6 +36005,7 @@
           "date": "2026-08-23",
           "subject": "Fixes carlos email test, which could not succeed at all, and corrects two spec statements the first live send disproved.",
           "branch": "email-followups",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/email-followups",
           "commits": 1,
           "credit": [
             {
@@ -35644,6 +36078,7 @@
           "date": "2026-08-22",
           "subject": "Release pipelines v2 — one channel by default, pipelines opt-in",
           "branch": "edge-beta-stable",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/edge-beta-stable",
           "commits": 24,
           "credit": [
             {
@@ -35758,6 +36193,7 @@
           "date": "2026-08-19",
           "subject": "windows: a client-only carlos, behind per-OS boundaries",
           "branch": "windows-release",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/windows-release",
           "commits": 1,
           "credit": [
             {
@@ -35773,6 +36209,7 @@
           "date": "2026-08-19",
           "subject": "Service principals: a console API caller that is not a person",
           "branch": "service-roles",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/service-roles",
           "commits": 28,
           "credit": [
             {
@@ -35802,6 +36239,7 @@
           "date": "2026-08-19",
           "subject": "docs: gzip verify command needs a GET, not curl -I",
           "branch": "fix-gzip-verify-command",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/fix-gzip-verify-command",
           "commits": 1,
           "credit": [
             {
@@ -35817,6 +36255,7 @@
           "date": "2026-08-19",
           "subject": "Edge response compression (gzip)",
           "branch": "gzip-assets",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/gzip-assets",
           "commits": 14,
           "credit": [
             {
@@ -35847,6 +36286,7 @@
           "date": "2026-08-17",
           "subject": "activator: failed wakes are singleflight — the initiator waits on its own entry (#184)",
           "branch": "worktree-184-wake-singleflight",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-184-wake-singleflight",
           "commits": 1,
           "credit": [
             {
@@ -35862,6 +36302,7 @@
           "date": "2026-08-16",
           "subject": "docs: record the currency question and the cutover blocker",
           "branch": "corruption-doc-update",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/corruption-doc-update",
           "commits": 1,
           "credit": [
             {
@@ -35877,6 +36318,7 @@
           "date": "2026-08-16",
           "subject": "litestream: the glob proposes, the registry disposes",
           "branch": "fleet-claims-only",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/fleet-claims-only",
           "commits": 1,
           "credit": [
             {
@@ -35892,6 +36334,7 @@
           "date": "2026-08-16",
           "subject": "hibernate-verify: the same currency question as the box-wide drill",
           "branch": "hibernate-freshness",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/hibernate-freshness",
           "commits": 1,
           "credit": [
             {
@@ -35907,6 +36350,7 @@
           "date": "2026-08-16",
           "subject": "litestream: unit-tenant DB trees, and refuse to shrink the replication set",
           "branch": "unit-tenant-db-trees",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/unit-tenant-db-trees",
           "commits": 2,
           "credit": [
             {
@@ -35922,6 +36366,7 @@
           "date": "2026-08-16",
           "subject": "Route-scoped config delivery: exec_delivery per environment, fast rebinding convergence, carlos routes",
           "branch": "titogo-bugs",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/titogo-bugs",
           "commits": 9,
           "credit": [
             {
@@ -35937,6 +36382,7 @@
           "date": "2026-08-16",
           "subject": "restore-verify: prove the replica is CURRENT, not merely restorable",
           "branch": "replica-freshness",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/replica-freshness",
           "commits": 1,
           "credit": [
             {
@@ -35952,6 +36398,7 @@
           "date": "2026-08-16",
           "subject": "CLAUDE.md: agents may merge a PR; the rule is about how work reaches main",
           "branch": "claudemd-merge-rule",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/claudemd-merge-rule",
           "commits": 1,
           "credit": [
             {
@@ -35967,6 +36414,7 @@
           "date": "2026-08-15",
           "subject": "verify drills: correct the tmpfs rationale with what the box measured",
           "branch": "verify-tmp-rationale",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/verify-tmp-rationale",
           "commits": 1,
           "credit": [
             {
@@ -35982,6 +36430,7 @@
           "date": "2026-08-15",
           "subject": "verify drills: restore to disk, because tmpfs files are memory",
           "branch": "verify-tmp-on-disk",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/verify-tmp-on-disk",
           "commits": 1,
           "credit": [
             {
@@ -35997,6 +36446,7 @@
           "date": "2026-08-15",
           "subject": "durability: drill the replicas nobody drilled, check what we restore",
           "branch": "sqlite-corruption-defence",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/sqlite-corruption-defence",
           "commits": 3,
           "credit": [
             {
@@ -36012,6 +36462,7 @@
           "date": "2026-08-15",
           "subject": "console: economics pages show account names, sqids muted",
           "branch": "econ-account-names",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/econ-account-names",
           "commits": 1,
           "credit": [
             {
@@ -36027,6 +36478,7 @@
           "date": "2026-08-15",
           "subject": "Carloku business model: the ladder, the pool, fleet pricing",
           "branch": "business-model",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/business-model",
           "commits": 16,
           "credit": [
             {
@@ -36081,6 +36533,7 @@
           "date": "2026-08-13",
           "subject": "Domain attach: self-serve custom domains from Settings, CLI and deploy (#82)",
           "branch": "worktree-domain-attach",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-domain-attach",
           "commits": 20,
           "credit": [
             {
@@ -36096,6 +36549,7 @@
           "date": "2026-08-12",
           "subject": "docs: HA posture ladder + multi-upstream addr routes — design record",
           "branch": "ha-posture-spec",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-posture-spec",
           "commits": 3,
           "credit": [
             {
@@ -36111,6 +36565,7 @@
           "date": "2026-08-12",
           "subject": "host: registry snapshot to bucket + auto-recovery alarm (HA rung 0/1)",
           "branch": "ha-snapshot",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-snapshot",
           "commits": 6,
           "credit": [
             {
@@ -36126,6 +36581,7 @@
           "date": "2026-08-12",
           "subject": "edge: multi-upstream health-checked addr routes (#152)",
           "branch": "multi-upstream-routes",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/multi-upstream-routes",
           "commits": 15,
           "credit": [
             {
@@ -36141,6 +36597,7 @@
           "date": "2026-08-12",
           "subject": "route records: a route's desired state lives in the bucket (#123, #130)",
           "branch": "worktree-route-records",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-route-records",
           "commits": 17,
           "credit": [
             {
@@ -36156,6 +36613,7 @@
           "date": "2026-08-12",
           "subject": "Claim-derived wildcard state: delegated parents, catch-all aliases, capability door (Plan C)",
           "branch": "claim-derived-wildcards",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/claim-derived-wildcards",
           "commits": 12,
           "credit": [
             {
@@ -36171,6 +36629,7 @@
           "date": "2026-08-12",
           "subject": "Unit economics: metering, cost/profit dashboards, scenarios, CE bill reconcile",
           "branch": "unit-economics",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/unit-economics",
           "commits": 29,
           "credit": [
             {
@@ -36186,6 +36645,7 @@
           "date": "2026-08-12",
           "subject": "route hostnames: attach/detach an extra public hostname on an existing route (#151)",
           "branch": "worktree-route-hostnames",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-route-hostnames",
           "commits": 19,
           "credit": [
             {
@@ -36201,6 +36661,7 @@
           "date": "2026-08-12",
           "subject": "Woodstar → Carloku migration: spec + Plans A/B (docs)",
           "branch": "worktree-woodstar-carloku",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-woodstar-carloku",
           "commits": 4,
           "credit": [
             {
@@ -36216,6 +36677,7 @@
           "date": "2026-08-12",
           "subject": "edge: delegated-challenge wildcard certs (customer domains, zero customer DNS knowledge)",
           "branch": "edge-delegated-wildcards",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/edge-delegated-wildcards",
           "commits": 3,
           "credit": [
             {
@@ -36284,6 +36746,7 @@
           "date": "2026-08-11",
           "subject": "Fleet API surface: the deployment bucket behind the edge (#73)",
           "branch": "worktree-fleet-api",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-fleet-api",
           "commits": 13,
           "credit": [
             {
@@ -36299,6 +36762,7 @@
           "date": "2026-08-11",
           "subject": "Dashboard truth + scale: honest health, route-granular mismatch banner, instance list controls",
           "branch": "dashboard-truth-and-scale",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/dashboard-truth-and-scale",
           "commits": 15,
           "credit": [
             {
@@ -36342,6 +36806,7 @@
           "date": "2026-08-10",
           "subject": "Customer fleets: account-attached compute (v1)",
           "branch": "worktree-customer-fleets",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-customer-fleets",
           "commits": 43,
           "credit": [
             {
@@ -36357,6 +36822,7 @@
           "date": "2026-08-10",
           "subject": "releases retention: ambient prune for shipped releases (#136)",
           "branch": "worktree-releases-retention",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-releases-retention",
           "commits": 13,
           "credit": [
             {
@@ -36372,6 +36838,7 @@
           "date": "2026-08-10",
           "subject": "objstore: object-storage primitive (#55)",
           "branch": "object-storage-primitive",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/object-storage-primitive",
           "commits": 26,
           "credit": [
             {
@@ -36417,6 +36884,7 @@
           "date": "2026-08-10",
           "subject": "console: retire \"Machines\", and draw the release path as a path",
           "branch": "console-running-and-flow",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/console-running-and-flow",
           "commits": 1,
           "credit": [
             {
@@ -36432,6 +36900,7 @@
           "date": "2026-08-10",
           "subject": "console/CLI releases: rank versions by manifest stamp before reading manifests",
           "branch": "worktree-versions-sort-then-fetch",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-versions-sort-then-fetch",
           "commits": 1,
           "credit": [
             {
@@ -36462,6 +36931,7 @@
           "date": "2026-08-09",
           "subject": "carlos deploy: name the destination URL on every path",
           "branch": "worktree-deploy-url-output",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-deploy-url-output",
           "commits": 4,
           "credit": [
             {
@@ -36477,6 +36947,7 @@
           "date": "2026-08-09",
           "subject": "console + agent: instances page gets real readings for exec-backed apps, stops flapping, stops paying the sweep",
           "branch": "worktree-metrics-instances-fixes",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-metrics-instances-fixes",
           "commits": 13,
           "credit": [
             {
@@ -36492,6 +36963,7 @@
           "date": "2026-08-08",
           "subject": "registry+cli: db_path rewrites reach running edges; relative -db refused on exec routes",
           "branch": "worktree-issues-69-70-db-path",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-issues-69-70-db-path",
           "commits": 4,
           "credit": [
             {
@@ -36507,6 +36979,7 @@
           "date": "2026-08-08",
           "subject": "agent: exec-backed instances get per-instance metrics (#118)",
           "branch": "worktree-exec-instance-metrics",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-exec-instance-metrics",
           "commits": 3,
           "credit": [
             {
@@ -36522,6 +36995,7 @@
           "date": "2026-08-08",
           "subject": "CLAUDE.md: deploy reality after the small-things batch",
           "branch": "claude-md-small-things",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/claude-md-small-things",
           "commits": 1,
           "credit": [
             {
@@ -36537,6 +37011,7 @@
           "date": "2026-08-08",
           "subject": "Static routes carry X-Carlos-Version; carlos deploy watches static apps (#112)",
           "branch": "static-header",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/static-header",
           "commits": 3,
           "credit": [
             {
@@ -36552,6 +37027,7 @@
           "date": "2026-08-08",
           "subject": "carlos restart: cycle an app's processes with no box access (#113)",
           "branch": "restart-verb",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/restart-verb",
           "commits": 7,
           "credit": [
             {
@@ -36567,6 +37043,7 @@
           "date": "2026-08-08",
           "subject": "Routes learn the systemd unit that owns their process; adoption cycles it (#110)",
           "branch": "route-unit",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/route-unit",
           "commits": 5,
           "credit": [
             {
@@ -36582,6 +37059,7 @@
           "date": "2026-08-08",
           "subject": "Small residuals: #58 sibling back-fill, syncable anti-drift, trash serial bumps, concurrent deploy watch",
           "branch": "small-residuals",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/small-residuals",
           "commits": 5,
           "credit": [
             {
@@ -36610,6 +37088,7 @@
           "date": "2026-08-08",
           "subject": "docs: deploy reality — seconds-to-live convergence, console restart caveat",
           "branch": "carlos-deploy-docs",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/carlos-deploy-docs",
           "commits": 1,
           "credit": [
             {
@@ -36625,6 +37104,7 @@
           "date": "2026-08-08",
           "subject": "carlos deploy: seconds-to-live for every non-baking channel",
           "branch": "worktree-carlos-deploy",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-carlos-deploy",
           "commits": 24,
           "credit": [
             {
@@ -36646,6 +37126,7 @@
           "date": "2026-08-08",
           "subject": "Release versioning: targets, labeled iterations, tags with changelogs",
           "branch": "worktree-release-versioning-spec",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-release-versioning-spec",
           "commits": 20,
           "credit": [
             {
@@ -36661,6 +37142,7 @@
           "date": "2026-08-08",
           "subject": "Instance-socket consumers: blessed cross-user story for /run/carlos (issue #103)",
           "branch": "worktree-instance-socket-consumers",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-instance-socket-consumers",
           "commits": 4,
           "credit": [
             {
@@ -36676,6 +37158,7 @@
           "date": "2026-08-08",
           "subject": "console: CONSOLE_REDIRECT_HOSTS — retired hosts 301/308 to the canonical origin",
           "branch": "worktree-console-carloku-host",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-console-carloku-host",
           "commits": 1,
           "credit": [
             {
@@ -36691,6 +37174,7 @@
           "date": "2026-08-07",
           "subject": "Console app pages v2: dashboard overview, human ladder, confirm cards, fast instances table, real settings",
           "branch": "worktree-console-app-pages",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-console-app-pages",
           "commits": 3,
           "credit": [
             {
@@ -36776,6 +37260,7 @@
           "date": "2026-08-07",
           "subject": "carlos: group the top-level command list by role",
           "branch": "clearer-command-display",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/clearer-command-display",
           "commits": 1,
           "credit": [
             {
@@ -36791,6 +37276,7 @@
           "date": "2026-08-07",
           "subject": "ci: run the build gate on every PR, including a darwin compile",
           "branch": "ci-build-gate",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ci-build-gate",
           "commits": 1,
           "credit": [
             {
@@ -36806,6 +37292,7 @@
           "date": "2026-08-07",
           "subject": "host: fix darwin build — Statfs Bsize is uint32 there",
           "branch": "worktree-tito-console-reroll",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-tito-console-reroll",
           "commits": 1,
           "credit": [
             {
@@ -36821,6 +37308,7 @@
           "date": "2026-08-06",
           "subject": "console: carloku reskin + Heroku-style IA — sections, tabs, and a settings page of one's own",
           "branch": "worktree-console-redesign",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-console-redesign",
           "commits": 21,
           "credit": [
             {
@@ -36979,6 +37467,7 @@
           "date": "2026-08-05",
           "subject": "config: env/secrets through the console API, and fast convergence — both halves (issues #43, #44)",
           "branch": "worktree-config-console-api",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/worktree-config-console-api",
           "commits": 10,
           "credit": [
             {
@@ -37050,6 +37539,7 @@
           "date": "2026-08-03",
           "subject": "Open-ledgers primitive: hash-chained ledger streams, console API writes, fail-closed edge serving",
           "branch": "ledger-primitive",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ledger-primitive",
           "commits": 13,
           "credit": [
             {
@@ -38524,6 +39014,7 @@
           "date": "2026-08-02",
           "subject": "Tenant hibernation + unix-socket upstreams, console slice 3, fleet status spec",
           "branch": "depth-console-status",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/depth-console-status",
           "commits": 32,
           "credit": [
             {
