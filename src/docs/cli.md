@@ -261,6 +261,8 @@ carlos apps show shop
 
 An instance cannot reach a private address unless its app allows it. `--egress-allow` takes the app's whole list, comma-separated, and replaces the list before it. To drop one entry, pass the list without it; `--egress-allow ""` removes them all. Each entry is a single IP address or a private range such as `10.0.64.0/20` or `fd00:5::/64`, with no port or zone. The widest range is /16 for IPv4 or /48 for IPv6. Every range must start at its first address, so `10.0.64.5/20` is refused. Public addresses are refused because instances can reach them already, and so are loopback, link-local, multicast and reserved addresses, the cloud metadata service and the NAT64 prefix, and any range that contains one of them. An app may allow at most 8 entries, and a range counts as one.
 
+An entry can also be a host name, such as `tito-production-red.abc123.euw1.cache.amazonaws.com`, for a managed service whose addresses change. Each box looks the name up through its own nameservers and allows the private addresses it resolves to, at most 8 per name. It asks again when the answer's time to live runs out, at most every 15 seconds and at least every 5 minutes, and a change reaches running instances within seconds, with no restart. An address that drops out of the answer stays allowed for 5 more minutes. When a lookup fails, the box keeps the addresses it had and says so in `carlos status --layout`. A name takes no port, and it counts as one of the 8 entries. Public addresses in the answer are left out because instances can reach them already, and so are addresses the rules above refuse, the box's own addresses, and addresses of boxes that publish their address list. Fleet boxes never publish one, so on your own fleet a name could point at another of your boxes: adding a name trusts whoever controls its DNS. For now, only system operators can add a name. A name can be added only while every box runs v0.59.0 or later. Once an app has a name, do not roll a console back below v0.59.0: an older console drops the app's names the next time it signs the policy.
+
 A change that adds an entry is checked against the deployment's boxes. An entry that covers an address of one of them is refused, and so is any new entry while a box does not publish its address list yet. Boxes that publish no address list are named after the change (fleet boxes never publish one), and each of them still refuses an entry that covers its own address. A range can be added only while every box runs v0.43.0 or later. Single addresses are not affected by the v0.43.0 floor; they keep working on the releases that already support egress allows. Once an app has a range, do not roll a console back below v0.43.0, because an older console cannot read that app's policy, and a later change from it would clear the app's allows and sizes. An allow takes effect only on a box where every instance runs nested (see `carlos status --layout`). It does not take effect while host claims are on. If a box later takes an allowed address, or an address in an allowed range, the console sends an alert.
 
 The sizes are `small` (256 MiB of memory), `standard` (512 MiB), `large` (1 GiB) and `xlarge` (2 GiB), with CPU and IO to match. `carlos apps set --size` sets the app's size, and `--size default` goes back to the build's size. `carlos instances set --size` gives one instance a size of its own, and `--size default` makes it follow the app's size again. A size above `standard` is refused when it is more than a quarter of the memory on the smallest box the app can run on, or when one of those boxes reports no memory total.
@@ -3527,6 +3529,32 @@ To check that a box holds the registered key, run `carlos secrets fingerprint` o
 
 You can replace a fleet's key only while none of its apps holds a sealed value. Unset those apps' secrets, register the new key, set the secrets again and rotate the credentials the console minted. If a key may have leaked, take the box off the fleet first. A box that has never run an instance can be detached at once with `carlos fleets detach-box <fleet> <label>`. Otherwise drain it with `carlos fleets drain <fleet> <label>`, terminate its machine once its instances have moved, then detach it with `carlos fleets detach-box --terminated <fleet> <label>`. Rotate the credentials after detaching. The drain needs the box's current token: rotating first would cut the box off before it sees its instances leave. A detached box stops reading the platform's store.
 
+### carlos fleets maintenance start
+
+Takes one box out of service so you can resize, patch or reboot its machine, then put the same box back. Unlike `drain`, the box stays in the fleet: it keeps its label and token, and nothing has to be added again.
+
+```sh
+carlos fleets maintenance start acme pi-1
+# once it says the box is empty, stop, resize or reboot the machine
+carlos fleets maintenance end acme pi-1
+```
+
+`start` moves the box's instances to the fleet's other boxes, as `drain` does. If any instance has nowhere to go, nothing changes and the command names the apps.
+
+Apps that run several copies (`--copies 2` or more) keep their other copies where they are. The copy on this box stops, and no new copy starts elsewhere, so the app runs one copy short until the box is back. A copy stops only while every other copy of its app is serving, so an app is never down more than one copy, and never loses its last. A copy stops the way it does on a restart, so a worker gets its usual time to finish.
+
+The command follows the box until it is empty, then says you can stop the machine. Ctrl-C stops only the following. `carlos fleets show` shows the box as `maintenance` with what is left. One box of a fleet can be in maintenance at a time. Maintenance is for fleets whose boxes you run yourself; it is refused on a managed fleet.
+
+Stop, resize or reboot the machine with a graceful shutdown: `sudo shutdown` on the machine, or a normal stop or reboot from your cloud provider. Never force a stop or cut the power. The shutdown is what gives each instance that moved off the box time to save its data and hand over.
+
+Set any update hold on the box before you stop its machine: the console refuses a hold for a box that is not reporting. A hold the box already has stays in force while it is in maintenance.
+
+### carlos fleets maintenance end
+
+Puts a box back in service once its machine reports again. It is refused until the box reports a release that can take instances. The instances `start` moved go back to the box; one that cannot run there now stays where it is. Each app that ran one copy short starts its copy again, on this box or on another box with room. If the console is interrupted, it finishes within 5 minutes; `carlos fleets show` shows the box as `maintenance: ending` until then.
+
+Both `start` and `end` are safe to run again, for example after a closed terminal. The console's audit log records each one.
+
 <!-- COPY: managed fleet command documentation awaits controller review. -->
 ### carlos fleets create
 
@@ -4022,7 +4050,7 @@ socket does not exist. Requests to that address then fail. Like
 
 The REGION column names where each route or box runs, such as London (UK).
 
-The `SIZE` column is the size an awake nested instance runs at: `swap` while a deploy is swapping it, `?` when its box could not read it, and `-` for anything else. `standard>large` means it runs at standard and its policy asks for large; a note under the table says when that takes effect. The `EGRESS` column is the instance's egress allow as its box applies it. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range. A word after `!` means the allow is not in force: `failing`, `policy unreadable`, `policy unverifiable`, `policy expired`, `box not wholly nested`, `not yet supported under claims`, or `refused` when the box dropped an entry. `REASON` gives the detail after `egress:`.
+The `SIZE` column is the size an awake nested instance runs at: `swap` while a deploy is swapping it, `?` when its box could not read it, and `-` for anything else. `standard>large` means it runs at standard and its policy asks for large; a note under the table says when that takes effect. The `EGRESS` column is the instance's egress allow as its box applies it. A `!` before an entry means one of the deployment's boxes now holds that address, or an address in that range. A word after `!` means the allow is not in force: `failing`, `policy unreadable`, `policy unverifiable`, `policy expired`, `box not wholly nested`, `not yet supported under claims`, or `refused` when the box dropped an entry. `REASON` gives the detail after `egress:`. For a host name, `REASON` shows the addresses it opens when its lookup is failing, when it has not been looked up since the box's agent started, or when an address was left out of its answer.
 
 With process sizes, SIZE under `--layout` shows the web size and then each sized worker's, such as `12g sidekiq:12g`. `shared` means the worker has a size set but no slice of its own at that size; it may be running in its copy's slice, not running, or on a box that does not know process sizes. It takes the size at its next start on a box that knows it.
 
