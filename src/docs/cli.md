@@ -371,6 +371,14 @@ the release's digests, and ship checks the digests it answers with.
 carlos ship --from-release ./release --app shop
 ```
 
+If an app keeps nothing on its box, no database and no files, you can say so about a release you already shipped. Give it a new version with `--version` and `--stateless` together, then promote that version. The files are the same and nothing is rebuilt. Every instance on the channel gets it, so do this only if none of them keeps anything.
+
+```sh
+carlos releases pull v12 --app shop --out v12
+carlos ship --from-release v12 --app shop --version v12-stateless --stateless
+carlos promote --app shop v12-stateless edge
+```
+
 ### carlos promote
 
 Points a channel at a version you have already shipped.
@@ -1528,6 +1536,8 @@ For an instance with more than one copy, `carlos instances list` prints a second
 
 When a box refuses an instance's config, REASON in `carlos instances list` says why and what to do. A box without a secrets key needs `CARLOS_SECRETS_KEY` in its `host.env` and a restart with `systemctl restart carlos-edge`. A box that cannot open a secret needs its key compared with the fleet's using `carlos secrets fingerprint` and `carlos fleets ls`. If the keys match, run `carlos secrets set` for the listed values and rotate any credential the console minted.
 
+When a box won't start an instance because there is no saved copy of its database, REASON says so. What you can do is printed under the table and on the instance's page in the console. If the app keeps nothing on its box, ship its release again with `--stateless`. If it keeps a database, contact support, or the people who run your platform.
+
 For a rootfs app, RUNTIME says `rootfs`, or `rootfs, hibernates` for an instance that sleeps when idle. WORKERS counts the instance's running workers out of the ones it declares, and names a worker that keeps crashing. A binary instance shows `binary` and a dash.
 
 For an app with process sizes, `carlos instances list` adds PROCESS-SIZES, the size given to each worker (`sidekiq:12g`), and PROCESS-IN-FORCE, what the box reports: `sidekiq:12g`, `sidekiq:8g>12g` while a new size waits for the worker's next start, `sidekiq:?` when its slice cannot be read, or `sidekiq:shared` when the worker has a size but no slice of its own at that size.
@@ -1780,7 +1790,7 @@ carlos instances set-pages --app shop a.shop.example.com off
 
 Ties an instance on a fleet to the box serving it now. An instance that is not tied to a box is carried by every box of its fleet. That is fine while the fleet has one box. With more than one, the platform will not add a box, run more than one copy, or switch it to a release without a local database until the instance is tied to one box.
 
-Use it when a refusal tells you to tie an instance first, or before you add a second box to a fleet that already runs instances. New process instances on a fleet with more than one box are tied when they are created. Older process instances are the ones that need it.
+Use it when a refusal tells you to tie an instance first. Once tied, an instance needs a saved copy of its database to start again, so check that it has one before you tie it: the dry run says when none is known. See [Instances with no saved copy](/docs/cli#instances-with-no-saved-copy). New process instances on a fleet with more than one box are tied when they are created. Older process instances are the ones that need it.
 
 Run it without `--box` first. This is a dry run and changes nothing. It shows two reports: the box that last reported running the instance, and the box the hub sends its requests to. When they agree, it names that box and gives you the command that ties it.
 
@@ -2846,235 +2856,6 @@ reads its configuration from `/etc/carlos/host.env`:
 ones it always refuses), `CARLOS_AWS_REGION`, `CARLOS_RELAY_MASTERS_PATH`,
 and the `CARLOS_RELAY_LIMIT_*` family.
 
-### carlos inference
-
-The inference gateway lets your apps call language models without a model
-provider key of their own. One platform box per deployment runs it as
-`carlos-inference.service`, with the replicator
-`carlos-inference-litestream.service` beside it. The inference guide
-explains how apps call it.
-
-```sh
-carlos inference enable -app shop
-carlos inference status -app shop
-carlos inference models
-carlos inference disable -app shop
-```
-
-`enable` gives an app a key for the gateway. The key is added to the app's
-config as `CARLOS_INFERENCE`. Each route picks it up when the platform
-restarts it with the new config. A hibernating route gets it when it wakes.
-`status -app` shows which routes are running with the current key. `status`
-shows the account's inference currency, balance, open grants, and credits
-the gateway has not applied. `models` lists the models the account can
-call, their prices per million tokens in that currency, and each model's
-default and maximum `max_completion_tokens`. `disable` retires the key. The
-gateway stops accepting it within about a minute when it can read the
-bucket; if it cannot, `disable` shows how long it may take. The
-[inference guide](inference.md) explains how an app calls the gateway.
-
-`enable`, `disable`, `models`, and `status` without `-app` require you to
-sign in with `carlos auth login`. App and service credentials cannot run
-them. `status -app` also accepts an admin credential.
-
-While inference is enabled for an app, you cannot rename it or move it to
-another account. Disable it and wait for `status` to show it disabled.
-Enabling it again gives the app a new key.
-
-If `status` prints `bundle drifted: run disable then enable`, the app's
-`CARLOS_INFERENCE` was changed outside the console, for example with
-`carlos secrets set`. The console keeps only a hash of the key, so it
-cannot restore the old key. Disable and enable the app to issue a new one.
-
-**Operator commands.** These require an address on
-`CARLOS_SYSTEM_OPERATORS`.
-
-```sh
-carlos inference alias set fast -vendor fast-vendor -model small-1 -input-cap 100000 -max-tokens 4096 -max-tokens-cap 16384
-carlos inference price set -alias fast -currency eur -input 0.15 -output 0.60
-carlos inference price set -alias fast -vendor -input 0.10 -output 0.40
-carlos inference credit -account k3x9a -amount 25 -note "first top-up"
-```
-
-`alias set` defines the model name apps can request and the vendor's model
-behind it. A reasoning model also needs `-reasoning`, `-efforts`, and
-`-reasoning-in-cap`. The last flag confirms that the vendor counts
-reasoning tokens inside `max_completion_tokens`. `price set` sets what an
-alias costs per million tokens in one currency. With `-vendor`, it records
-what the vendor charges you, in usd. An alias without a price in an
-account's currency is hidden from that account.
-
-`credit` adds an entry to an account's balance. A negative amount corrects
-an earlier entry. The first credit fixes the account's inference currency,
-which cannot change afterwards. By default, it uses the account's billing
-currency; `-currency` sets a different one. `credit` waits up to two
-minutes for the gateway to apply the entry and prints the new balance. If
-it prints `pending`, the credit is saved and the gateway will apply it
-later. To check again, run `carlos inference credit wait <id>` with the id
-printed on the first line of the original `credit` command.
-
-**After a console restore or move.** Run
-`carlos inference authority recover` after every restore of `console.db`
-and every console move. This step is required. If the console finds a newer
-list in the bucket than its database knows about, it publishes nothing,
-refuses `enable` and new credits, and `status` prints
-`console behind the bucket: run carlos inference authority recover`. The
-gateway keeps serving the last published list for at most an hour, then
-stops. Run `recover` even if the console does not look behind: an older
-replayed list can hide a restore.
-
-Without `-confirm`, `recover` shows its plan and changes nothing. The plan
-lists the app keys it will retire, the credits and account currencies it
-will import from the signed list in the bucket, and the aliases and prices
-it will sign as they stand. With `-confirm`, it retires every app key,
-imports those entries, and publishes. No key from before the restore will
-work again. Tell each listed app's owner to run
-`carlos inference enable -app <app>`. `recover` refuses without changing
-anything if an account's currency or a credit differs between the console
-and the signed list.
-
-```sh
-carlos inference restore confirm
-carlos inference restore confirm -accept 3f9a0c1d2e4b5a69
-```
-
-The two units run `serve` and `replicate`; you do not type those commands.
-The command you run is `restore confirm`, as root on the gateway box. The
-gateway starts with its database pending and serves nothing until you
-confirm it. This applies after the first start, any restore and any move.
-
-With no flag, the command prints the database facts beside the newest
-heartbeats and the credits in the signed authority object. It then prints
-the exact command to confirm the database. Use the printed fingerprint with
-`-accept` to confirm the facts you checked.
-
-On first start, the replica is empty, so the gateway creates an empty
-database. It is pending like any other database; confirm it once.
-
-**Restoring the database.** Use these steps for every restore, including a
-rollback on the same box or recovery after a loss:
-
-1. Stop both units with one command:
-   `systemctl stop carlos-inference carlos-inference-litestream`. The
-   gateway stops first and commits its final settlements. The replicator
-   then waits for the replica to hold the final write.
-2. Run `systemctl show -p Result --value carlos-inference-litestream`. It
-   must print `success`. If it prints anything else, delete nothing. Start
-   both units, fix the box's access to the deployment bucket, then return to
-   step 1.
-3. In `/var/lib/carlos-inference`, remove `inference.db`,
-   `inference.db-wal`, `inference.db-shm` and `inference.db.home`, then
-   start both units. The gateway restores the database from the replica.
-4. Run `carlos inference restore confirm`, check the facts, then run it
-   again with `-accept`.
-
-Removing `inference.db.home` marks the restored file as unconfirmed. If you
-put a copy in place by hand and keep that file, the gateway still detects
-the change, unless the copy was taken within 10 seconds before an unclean
-stop.
-
-**Moving the gateway to another box.**
-
-1. On the old box, take steps 1 and 2 above.
-2. On the old box, remove the database files as in step 3 and remove
-   `/etc/carlos-inference/vendor-key`. Remove both: the key alone does not
-   stop a second gateway from replicating.
-3. On the new box, stage the vendor key at
-   `/etc/carlos-inference/vendor-key` with mode 0640 and owner
-   `root:carlos-inference`. Then start both units. The gateway finds no
-   database and restores it from the replica.
-4. On the new box, run `carlos inference restore confirm`, check the facts,
-   then run it again with `-accept`.
-5. On the new box, add the registry route row that lets the edge reach the
-   gateway at `inference.<domain>`: address `127.0.0.1:8470`, kind
-   `service`, unit `carlos-inference.service`, hibernation off. Check that
-   the row is there before you move the `A` record.
-6. Set the console's `CONSOLE_INFERENCE_BOX` to the new box's label shown in
-   the printout, then move the `A` record for `inference.<domain>` to the
-   new box.
-
-Open grants move with the database. Task tokens keep working once the `A`
-record has moved.
-
-**A box with `CARLOS_DEPLOYMENT_DIR`.** The gateway needs a deployment
-bucket, so it does not run on a directory store.
-
-**Dev only: a fake model provider.** To run the gateway on a dev box
-without a real provider key, start the fake provider on a loopback address:
-
-```sh
-carlos inference fake-vendor -listen 127.0.0.1:9911
-```
-
-It answers every chat completion with the same short reply and its token
-usage, and never calls a real provider. Name it in the vendor key file
-with a plain `http://` URL, which the gateway accepts only for a loopback
-address:
-
-```json
-{"v": 1, "vendors": {"fake": {"base_url": "http://127.0.0.1:9911/v1", "key": "dev", "caps": {}}}}
-```
-
-Then point an alias at it with `-vendor fake`. The command refuses any
-address that is not a loopback IP, such as `0.0.0.0` or a hostname. Do not
-run it on a production box.
-
-To test an agent that uses tools, give the command a file of scripts:
-
-```sh
-carlos inference fake-vendor -listen 127.0.0.1:9911 -script scripts.json
-```
-
-```json
-{"scripts": [
-  {"name": "edit-one-file", "replies": [
-    {"tool_calls": [{"id": "call_1", "name": "edit",
-                     "arguments": {"path": "greet.txt", "edits": [{"oldText": "teh", "newText": "the"}]}}],
-     "usage": {"prompt_tokens": 1200, "cached_tokens": 1000, "completion_tokens": 30, "reasoning_tokens": 10}},
-    {"tool_calls": [{"id": "call_2", "name": "bash", "arguments": {"command": "cat greet.txt"}}]},
-    {"text": "Fixed the typo in greet.txt."}]},
-  {"name": "busy", "replies": [{"status": 429, "body": {"error": {"message": "Slow down."}}}]},
-  {"name": "cut-off", "replies": [{"text": "This reply stops here.", "fail_after": 1}]},
-  {"name": "silent", "replies": [{"text": "Sorry for the wait.", "first_byte_delay": "90s"}]}
-]}
-```
-
-A request uses a script when its first user message contains the script's
-name in a marker, such as `[fake-script:edit-one-file]`. Without a marker,
-or with a name the file does not have, it gets the usual short reply.
-
-The first request gets the script's first reply. Once the results of that
-reply's tool calls come back, the next request gets the second reply, and so
-on. A new user message starts the script again. The fake provider keeps no
-state: a retried request gets the same reply, and tasks running at the same
-time do not affect each other.
-
-A reply has one of these:
-
-- `text`: the answer. It ends the script.
-- `tool_calls`: one or more calls, each with an `id` that is unique in the
-  script, a `name`, and `arguments` as a JSON object.
-- `status`: an HTTP refusal from 400 to 599, with an optional JSON `body`. It
-  ends the script.
-
-A reply can also have:
-
-- `reasoning`: reasoning text sent before the answer or the calls.
-- `usage`: the token counts to report. Without it, the reply reports the
-  usual ones. `"no_usage": true` reports none.
-- `first_byte_delay`: how long to wait before answering, such as `90s`.
-- `chunk_delay`: how long to wait between chunks. Text, reasoning and
-  arguments are sent in chunks of up to 16 characters, and in at least two.
-- `fail_after`: drop the connection after this many chunks. It ends the
-  script.
-
-For a request that does not stream, the fake writes one JSON body.
-`chunk_delay` does not apply, and `fail_after` writes only that many bytes
-of it before dropping the connection.
-
-The command checks the file when it starts, and stops with the reason if
-anything in it is wrong. To change a script, restart the command.
-
 ### carlos email
 
 Tenant email sending. `carlos email enable` is the whole path in one
@@ -3530,6 +3311,30 @@ If apps on the fleet already hold sealed values, the command lists them. They we
 To check that a box holds the registered key, run `carlos secrets fingerprint` on the box. Its answer should start with the characters in the SECRETS KEY column of `carlos fleets ls`, which shows the first 12 after `sha256:`.
 
 You can replace a fleet's key only while none of its apps holds a sealed value. Unset those apps' secrets, register the new key, set the secrets again and rotate the credentials the console minted. If a key may have leaked, take the box off the fleet first. A box that has never run an instance can be detached at once with `carlos fleets detach-box <fleet> <label>`. Otherwise drain it with `carlos fleets drain <fleet> <label>`, terminate its machine once its instances have moved, then detach it with `carlos fleets detach-box --terminated <fleet> <label>`. Rotate the credentials after detaching. The drain needs the box's current token: rotating first would cut the box off before it sees its instances leave. A detached box stops reading the platform's store.
+
+#### Instances with no saved copy
+
+While an instance runs, the platform keeps a saved copy of its database in storage. An instance that is tied to a box, or moved to another one, needs that copy to start there. Without it the instance stays stopped. The platform never starts it with an empty database instead, because it can't tell whether the app had data.
+
+These commands look for instances with no known saved copy before they change anything:
+
+- `carlos instances label`
+- `carlos fleets drain` and `carlos fleets detach-box`
+- `carlos fleets maintenance start` and `carlos fleets maintenance end`
+- `carlos fleets add-box`
+- `carlos fleets boxes add` and `carlos fleets boxes remove`
+
+If there are any, the command lists them and asks before it goes on. If you say yes, they may stay stopped afterwards.
+
+A copy made in the last hour may not be known yet, and a box on an older release can't report its copies. If you say no, nothing changes, and you can try again later.
+
+In a script, name every one of them:
+
+```sh
+carlos fleets drain --accept-no-saved-copy a.example.com,b.example.com acme pi-1
+```
+
+If you leave one out, the command names it and changes nothing.
 
 ### carlos fleets maintenance start
 
