@@ -328,6 +328,13 @@ carlos apps interactive shop
 
 Ship with --stateless when your app keeps its data outside its box. The release gets no local database, CARLOS_DB or Litestream. You provide and operate its database and other data services.
 
+<!-- COPY: BJ-C9 -->
+Ship with --jit when your app compiles code while it runs: a JIT compiler, or a WebAssembly engine such as wazero. Without it, memory is never writable and executable at once. The setting belongs to the release: every process of its instances runs without that protection, and a later release shipped without --jit turns it back on. carlos releases shows jit beside the release.
+
+```sh
+carlos ship --app ocr --jit ocr-linux-arm64
+```
+
 If the box running the release command disappears, its result may be unknown. The deploy stops and the previous build keeps serving. Deploying again runs the command again, so release commands must be safe to repeat. Rails migrations record completed migrations in schema_migrations.
 
 Publishes a release. The artifact is hashed, stored under its content
@@ -2207,6 +2214,26 @@ or clearing the password signs every visitor out at once. Custom domains
 attached to the app are gated along with the platform hostname. This is a
 curtain in front of the whole hostname, not accounts for the app's own
 users; an app with real sign-in keeps doing that itself.
+
+`carlos gate set --app shop --signin` swaps the password for a sign-in gate:
+only members of the app's account get in, once they sign in with the account
+they use for this console. A sign-in lasts 12 hours, and removing someone
+from the team shuts them out within seconds.
+
+The app must already have its password gate, unchanged, for 65 minutes, so
+no open copy of it is left cached anywhere. Run `set` before then and it
+tells you when to try again. The gate covers the app's own address,
+`shop.<account id>.<apps domain>`; the app must have exactly one instance,
+and no domain may point at it.
+
+```sh
+carlos gate set --app shop --signin
+carlos gate list --app shop
+carlos gate clear --app shop --signin
+```
+
+Only an owner can clear it. Clearing makes the app public: the old password
+is gone, so set a new one if it should stay private.
 
 ### carlos ratelimit
 
@@ -4185,6 +4212,19 @@ carlos system named-units install /root/named-units.json
 Before starting claim-enabled services on a box with legacy journals, stop the edge and agent. Run `carlos system journal-migrate` as root with `CARLOS_HOST_CLAIM=1` and the deployment environment loaded. The command imports journals only when signed root stop evidence verifies them. It leaves the original files in place. After migration, root ignores changed legacy files and logs an alert. Keep the migration marker.
 
 The migration census reads the backfill plan `backfill-collect` wrote. It reports each ordinary instance route on the box as that box's installation, so `backfill-adopt` can give the host to this box. If the window masks units by moving each unit file aside and linking `/dev/null` in its place, pass `--window DIR`, the window's directory, with the originals in `DIR/held`. The census then accepts those masks and no others.
+
+#### carlos system incidents
+
+```sh
+carlos system incidents
+carlos system incidents --closed --json
+```
+
+For platform operators. It lists the incidents the dashboard shows: what is wrong, what it affects, how long it has been open and what to do.
+
+`--closed` adds recent incidents that have closed. `--json` prints the console's answer for a script, with each incident's id, rule and link.
+
+In a script, read `checks.state` before you trust an empty list. Any value other than `ok` means the alert checks are failing, late, off or haven't run yet.
 
 #### carlos system pdf status
 
