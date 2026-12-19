@@ -515,6 +515,16 @@ app is served only at its own platform address, so `--host` and
 carlos deploy --temporary --ttl 3d ./dist
 ```
 
+#### Following a deploy from somewhere else
+
+`--no-wait` returns once the build is promoted, without watching it roll out. `--json` prints one line of JSON on stdout once the console has answered the promote, and sends everything else to stderr:
+
+```json
+{"app":"hello","build":"3f9a1c2","channel":"stable","result":"promoted"}
+```
+
+`result` is `promoted`, `held` (promoted, and waiting out the channel's bake window) or `proposed` (shipped, and waiting for someone to confirm the promote at `console_url`). After `promoted` or `held`, a script can follow the build with [carlos rollout status](/docs/cli#carlos-rollout), given the same console, account, app, channel and build. A static site, or a channel no instance follows, has no rollout to follow.
+
 #### Markdown variants for a static site
 
 Put `shop/index.html` beside `shop/index.md` to offer HTML and Markdown at
@@ -733,6 +743,34 @@ each console writes its own manifest and signs its own channel pointers.
 Production refuses any file whose digest differs from the release's, and
 stores nothing. A deploy credential can promote to `canary`,
 `edge` and `beta`, but not `stable`.
+
+### carlos rollout
+
+See where a build has got to, for a deploy you are not watching.
+
+```sh
+carlos rollout status --app hello 3f9a1c2
+carlos rollout status --app hello --channel stable --json
+```
+
+It reads the console, prints where things stand, and returns without waiting. It never requests your app's URL, so it does not wake a sleeping instance. Without a build, it reports on the one the channel serves now.
+
+| State | Meaning | Exit code |
+|---|---|---|
+| `succeeded` | Every instance is running the build, or is asleep with it installed | 0 |
+| `failed` | The rollout is over, and at least one instance failed or stayed on its last good build | 5 |
+| `running` | At least one instance is still rolling out | 3 |
+| `unknown` | At least one instance has no report. Its box may not have seen it yet, or may not send rollout reports | 3 |
+| `not_current` | The channel serves another build: this one was replaced, or never promoted | 4 |
+| `untracked` | At least one instance can't be followed this way: a static site, an instance that runs as copies, or one whose box says it can't report. Check its URL instead | 1 |
+
+Any other error also exits 1, such as a build that was never shipped or a console that could not be reached. So 5 is the only code that means the deploy failed. With `unknown` or `untracked`, look at each instance's own state: one may have failed while another could not be seen.
+
+`--json` prints the same answer as one line: `app`, `build`, `channel`, `state`, `final`, `serving` (the build the channel serves now), `checked_at` and `instances`, plus `reason` and `promoted_at` when there is one. Each instance has a `host` and a `state`, and a `public_host`, `box` and `reason` when it has them.
+
+`final` is true when there is no point asking again about this rollout. For `succeeded` and `failed`, the rollout is over, as far as `carlos deploy` would watch it. For `untracked`, this command can't tell, and other instances may still be rolling out. A sleeping instance counts as done once the build is installed, and can still fail when it first wakes.
+
+When `final` is false, ask again, and set your own time limit: a box that has gone quiet can leave a rollout `running` or `unknown` for as long as it stays that way.
 
 ### carlos canary
 
@@ -1466,6 +1504,12 @@ In direct-bucket mode, `carlos secrets set` refuses for any account that owns a 
 
 `carlos secrets fingerprint` prints the fingerprint of the `CARLOS_SECRETS_KEY` in `/etc/carlos/host.env`, or in the file you name with `--file`. It runs on your machine, calls no console and never prints the key.
 
+With `--pubkey <public key>` it prints the fingerprint of a public key and reads no file. Use it to compare the key a console holds for a region with the one on that region's box.
+
+A region can have a secrets key of its own, so that its boxes can open only the secrets of apps that run there. When your app's list of regions names such a region, `carlos secrets set` seals each secret for that region's key as well and prints `also sealed for region uk, which has its own secrets key`. The people who run your platform add a region to an app's list. A secret you set before the app named the region is not sealed for it. `carlos secrets list` names those secrets under the list, and `carlos instances create` refuses the region until you set them again. Rotate any credential the console minted too, with `carlos store rotate` or `carlos email rotate`. You cannot move an instance into or out of such a region yet, and the browser's settings page sends you to `carlos secrets set` for these apps.
+
+In direct-bucket mode, `carlos secrets set` refuses an app whose regions include one with its own key, because only a console holds the regions' public keys.
+
 `carlos secrets status` counts the secrets stored in a deployment's app config by encryption format: the old format (v1), P-256 (CSB2) and post-quantum (CSB3). It is for platform operators and reads the deployment bucket directly, so run it with bucket credentials set. It counts config only, not escrow. If your terminal holds `CARLOS_SECRETS_KEY` or `CARLOS_SECRETS_KEM_KEY`, it also checks that each secret opens with the key you hold. Don't put `CARLOS_SECRETS_KEM_KEY` in a box's host.env yet: boxes take that key only from a later release.
 
 Versions, digests and `--if-version` work as they do for `carlos env`, see
@@ -1601,6 +1645,20 @@ carlos instances import --app shop --host main.shop.example.com --file main.db -
 carlos instances import commit --app shop --host main.shop.example.com
 carlos instances import abort --app shop --host main.shop.example.com
 ```
+
+If the hostname is already in the history, a system operator can release it for one import. First confirm who owns the hostname outside CARLOS. Give --release-for a reference to that evidence, such as a ticket number.
+
+```sh
+carlos instances import --app shop --host main.shop.example.com --file main.db --replaces 127.0.0.1:8401 --release-for ticket:OPS-42
+```
+
+CARLOS records the reference. Use up to 128 letters or digits (ASCII), starting with a letter or digit. You can also use `.`, `_`, `:`, `/` and `-` after the first character. Keep secrets out of the reference.
+
+A release or retry requires seeds protocol 5. The console checks the home bucket for replicas, staged copies, keys and other files. The box checks again and looks for local files before replacing the route. If it finds anything left over, the old route stays in place. Ordinary creates still refuse the hostname.
+
+After an abort, wait for rollback and cleanup to finish. To retry with the same app, hostname, environment, snapshot and --replaces address, omit --release-for. If the source has changed, take a new snapshot. A system operator can confirm ownership again and use --release-for with the new snapshot. CARLOS repeats the storage checks in both cases. Deleting a committed import does not permit a retry.
+
+A release covers only the home region. CARLOS refuses to move a released hostname to a region where the console cannot check for leftover data. This restriction also applies after a retry.
 
 #### What an instance is started with
 
@@ -1977,12 +2035,11 @@ answer. You can stop waiting: the move carries on, and
 hold is released or your payment is refunded in full. It takes the same
 contact flags as `buy`.
 
-`carlos domains list --all` shows every domain the account uses, whether
-bought here, still being bought or registered elsewhere, with each address
-under its domain. Any member of the account can run it. Without `--all`,
-`list` shows one app’s hostnames, as below: the app you name with `--app`,
-else your configured app or the account’s only app. When there is no app
-to show, it lists every domain, as `--all` does.
+`carlos domains list` shows every domain the account uses, whether bought
+here, still being bought or registered elsewhere, with each address under
+its domain. Any member of the account can run it. With `--app`, or with an
+app set in `.carlos/config`, it shows that app’s hostnames instead, as
+below. `--all` shows every domain even when an app is set.
 
 Attaches your hostname to one of the app’s routes, or detaches it.
 
@@ -3982,11 +4039,29 @@ Replace the settings with a JSON file:
 carlos system managed-fleets set --file f.json
 ```
 
-The file contains `enabled`, `ceiling`, `account_limit` and `regions`. Each region
+The file contains `enabled`, `ceiling`, `account_limit`, `regions` and an optional
+`allow_accounts` array of account IDs. Each region
 has `image`, `subnets`, `security_groups`, `root_gb` and a `sizes` map from names
 such as `large` to approved ARM instance types such as `m7g.large`.
 `account_limit: 0` uses the deployment ceiling; otherwise both limits apply.
 Unknown fields and invalid values are refused before anything is written.
+
+To change only which accounts can create managed fleets and add boxes, use
+account IDs from `carlos accounts list`. Replace the example IDs with your own.
+
+```sh
+carlos system managed-fleets set --allow-accounts abc,def
+carlos system managed-fleets show
+```
+
+`show` lists the IDs in `allow_accounts` and their current names in
+`account_names`. Renaming an account leaves its access unchanged. A settings
+file can include the names from `show`. The console ignores them on input.
+
+An empty list (`"allow_accounts": []`) blocks all accounts. Omitting the field
+from a replacement file removes the restriction. To remove it without changing
+other settings, run `carlos system managed-fleets set --clear-allow-accounts`.
+All other limits still apply. Removing an account leaves its boxes running.
 
 The command reads the current revision before writing. If another operator
 changes it meanwhile, the write is refused: run `show`, check the settings,
