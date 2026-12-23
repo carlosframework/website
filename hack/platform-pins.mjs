@@ -2,10 +2,10 @@
 // or move them all together. hack/bump-platform.mjs and
 // hack/check-current.mjs are the two commands built on this.
 
-const VERSION = /^v\d+\.\d+\.\d+$/;
+const VERSION = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const ANY_VERSION = /\bv\d+\.\d+\.\d+/g;
-// v0.68.0-rc1 or v0.68.0.1: not a release these pages may name.
-const NOT_A_RELEASE = /\bv\d+\.\d+\.\d+(?!\d)(?:[-+]\w|\.\d|[A-Za-z_])[\w.+-]*/;
+// v0.68.0-rc1, v0.68.0.1 or v0.068.0: not a release these pages may name.
+const NOT_A_RELEASE = /\bv\d+\.\d+\.\d+(?!\d)(?:[-+]\w|\.\d|[A-Za-z_])[\w.+-]*|\bv(?:\d+\.){0,2}0\d+(?:\.\d+)*/;
 // The guide tells readers of its first edition to reinstall, and names the
 // release that edition used. That one never moves.
 const HISTORY = /which used v\d+\.\d+\.\d+/g;
@@ -23,6 +23,9 @@ const outsideHistory = (html) => html.replace(HISTORY, "");
 export function readPins({ platformHtml, guideHtml }) {
   const odd = `${platformHtml}\n${guideHtml}`.match(NOT_A_RELEASE);
   if (odd) throw new Error(`${odd[0]} is not a vX.Y.Z release`);
+  // A command that sets a version must name one the rest of this can see.
+  for (const [, v] of guideHtml.matchAll(/(?:\bversion=|--version )([^\s<]*)/g))
+    if (!VERSION.test(v)) throw new Error(`the guide's commands set version ${v}, which is not a vX.Y.Z release`);
   const link = only([...platformHtml.matchAll(RELEASE_LINK)], "release link on the Platform page");
   const checked = only([...platformHtml.matchAll(CHECKED)], "“Checked against” line on the Platform page");
   if (link[2] !== checked[2]) throw new Error(`the Platform page says ${checked[2]} but links to ${link[2]}`);

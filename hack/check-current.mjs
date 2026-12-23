@@ -56,7 +56,7 @@ export function judge({ releases, now, graceHours, pins, changelogTop, templateP
   // newest one is always recent.
   const oldest = named.map(([, v]) => v).reduce((a, b) => (older(b, a) ? b : a));
   const missed = releases.filter((r) => older(oldest, r.tag)).map((r) => Date.parse(r.publishedAt));
-  const hours = (now - Math.min(...missed)) / HOUR;
+  const hours = missed.length === 0 ? Infinity : (now - Math.min(...missed)) / HOUR;
   return { state: hours <= graceHours ? "waiting" : "behind", problems };
 }
 

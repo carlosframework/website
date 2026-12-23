@@ -50,6 +50,10 @@ test("an unpublished release on one page isn't excused by another being recently
   assert.equal(judge(facts({ ...behindGuide, changelogTop: "v0.69.0", graceHours: 48 })).state, "behind");
 });
 
+test("a version that equals the latest only as a number is behind", () => {
+  assert.equal(judge(facts({ changelogTop: "v0.068.0", graceHours: 48 })).state, "behind");
+});
+
 test("a failed fetch exits 2 and never says current", async () => {
   const lines = [];
   const code = await main({ graceHours: 48, log: (l) => lines.push(l), get: async () => { throw new Error("offline"); } });

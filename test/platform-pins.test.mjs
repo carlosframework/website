@@ -51,6 +51,13 @@ test("a release candidate is not a release", () => {
   assert.throws(() => readPins({ ...pages, guideHtml }), /v0\.68\.0-rc1 is not/);
 });
 
+test("a command's version without its v, or with a leading zero, is not a release", () => {
+  for (const bad of ["0.67.0", "v0.068.0", "v0.68.00", "latest"]) {
+    const guideHtml = pages.guideHtml.replace("version=v0.68.0", `version=${bad}`);
+    assert.throws(() => readPins({ ...pages, guideHtml }), /not a vX\.Y\.Z release/, bad);
+  }
+});
+
 test("refuses to move a guide that names another version too", () => {
   const guideHtml = `${pages.guideHtml}<p>Needs OpenTofu v1.11.0.</p>`;
   assert.throws(() => movePins({ ...pages, guideHtml }, to), /more than one version: v0\.68\.0, v1\.11\.0/);
