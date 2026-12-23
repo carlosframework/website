@@ -25,30 +25,31 @@
   </nav>
 </header>
 <main class="hosting-guide self-host-tutorial">
-<h1 id="%F0%9F%A4%96-self-host-carlos-platform" tabindex="-1">Self-host CARLOS Platform</h1>
+<h1 id="self-host-carlos-platform" tabindex="-1">Self-host CARLOS Platform</h1>
 <p>A single AWS host can run a CARLOS console and your first app. This walkthrough starts with one host and covers the console, DNS and your first app.</p>
-<p>Install Git, OpenTofu 1.11 or later (below 2.0), the AWS CLI, and the <a href="https://github.com/carlosframework/releases/releases/tag/v0.28.15">CARLOS CLI v0.28.15</a>. Authenticate the AWS CLI with an account allowed to provision infrastructure. You also need a domain you control. The download checks below use OpenSSL 3 and <code>curl</code>.</p>
+<p>This walkthrough installs CARLOS v0.68.0 on new infrastructure. Upgrading an installation made from an earlier version of this guide, which used v0.28.15, is not supported yet: install afresh instead.</p>
+<p>Install Git, OpenTofu 1.11 or later (below 2.0), the AWS CLI with the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html">Session Manager plugin</a>, and the <a href="https://github.com/carlosframework/releases/releases/tag/v0.68.0">CARLOS CLI v0.68.0</a>. Authenticate the AWS CLI with an account allowed to provision infrastructure. You also need a domain you control, and a <a href="https://keymail.dev">Keymail</a> address to sign in to your console with.</p>
 <p>The example uses Debian 13 on an ARM64 host with a <code>t4g.small</code> instance, 2 virtual CPUs, 2 GiB of memory, and a 20 GiB encrypted general-purpose SSD. Size storage and memory for your apps as they grow. You do not need a separate SQL server or container orchestrator.</p>
 <h2 id="1.-choose-a-topology" tabindex="-1">1. Choose a topology</h2>
 <p>The public <a href="https://amadan.net/carlos/opentofu">OpenTofu repository</a> provides these examples:</p>
 <ul>
-<li><code>examples/single-host</code> provisions one host for a trial.</li>
-<li><code>examples/single-region</code> provisions two hosts across separate availability zones, which are separate datacentres within one AWS region.</li>
-<li><code>examples/two-regions</code> provisions two hosts, with one host in each of two AWS regions.</li>
+<li><code>examples/single-host</code> provisions one host, which also runs the console, for a trial.</li>
+<li><code>examples/single-region</code> provisions two hosts across separate availability zones, which are separate datacentres within one AWS region. The first host runs the console.</li>
+<li><code>examples/two-regions</code> provisions two hosts, with one host in each of two AWS regions. The host in the first region runs the console.</li>
 </ul>
 <p>Use at least two hosts for production. These templates provision hosts, but they do not provide automatic high availability or failover. This tutorial follows the single-host trial.</p>
-<p>The two-region setup shares one deployment bucket and has one data bucket per region. Deployment metadata remains in the shared bucket. Regional app databases do not make all platform data regional.</p>
+<p>The two-region setup shares one deployment bucket and has one data bucket per region. Deployment metadata remains in the shared bucket. Regional app databases do not make all platform data regional. Before you place apps whose data lands in the second region, finish setting up the console for two regions, as the comments in <code>examples/two-regions/main.tf</code> describe.</p>
 <p>Keep separate OpenTofu state for each example. Switching examples against existing state can replace resources.</p>
 <h2 id="2.-create-the-infrastructure-repository" tabindex="-1">2. Create the infrastructure repository</h2>
 <p>Clone the templates and create a private repository for your copy.</p>
 <pre><code class="language-sh">git clone https://amadan.net/carlos/opentofu carlos-infrastructure
 cd carlos-infrastructure
-git checkout --detach 8600447
+git checkout --detach 1e2c89e8927c168a3506981257f475c280858428
 git switch -c infrastructure
 git remote rename origin upstream
 git remote add origin YOUR_PRIVATE_REPOSITORY_URL
 </code></pre>
-<p>The checkout is pinned to the template revision used here.</p>
+<p>The checkout is pinned to the template revision used here, which installs CARLOS v0.68.0.</p>
 <p>Keep the <code>modules/</code> and <code>examples/</code> layout intact. The included <code>.gitignore</code> excludes secrets, variable files, state and saved plans.</p>
 <p>State is local by default. Use protected, encrypted shared state for a production team.</p>
 <p>Create the deployment signing key on a trusted workstation:</p>
@@ -56,18 +57,23 @@ git remote add origin YOUR_PRIVATE_REPOSITORY_URL
 carlos release-keygen &gt; deployment-signing.env
 </code></pre>
 <p>Keep this file in your secret manager. Copy only <code>CARLOS_RELEASE_PUBKEY</code> into OpenTofu. The private <code>CARLOS_RELEASE_KEY</code> is for the console; keep it out of Git and OpenTofu state.</p>
-<h2 id="3.-provision-the-host" tabindex="-1">3. Provision the host</h2>
-<p>Copy the single-host variables and edit the account, name, domains, public signing key, and region.</p>
+<h2 id="3.-provision-the-host-and-console" tabindex="-1">3. Provision the host and console</h2>
+<p>Copy the single-host variables and edit the account, name, domains, public signing key, region and console operator.</p>
 <pre><code class="language-sh">cd examples/single-host
 cp terraform.tfvars.example terraform.tfvars
 </code></pre>
 <p>Set values such as:</p>
-<pre><code class="language-hcl">aws_account_id     = &quot;123456789012&quot;
-name               = &quot;carlos&quot;
-apps_domain        = &quot;apps.example.com&quot;
-release_public_key = &quot;MATCHING_CARLOS_RELEASE_PUBKEY&quot;
-region             = &quot;eu-west-1&quot;
+<pre><code class="language-hcl">aws_account_id         = "123456789012"
+name                   = "carlos"
+apps_domain            = "apps.example.com"
+release_public_key     = "MATCHING_CARLOS_RELEASE_PUBKEY"
+region                 = "eu-west-1"
+console_domain         = "console.example.com"
+console_operator_email = "YOUR_NAME@keymail.dev"
 </code></pre>
+<p><code>console_operator_email</code> becomes the console’s first operator. Use a Keymail address you control. The console can sign in any email address once console email is set up, but this walkthrough does not set it up, so until then it signs in Keymail addresses only. No OAuth client registration is needed.</p>
+<p>To get host alerts by email, also set <code>alerts_email</code>. AWS sends that address a confirmation email first. Set it before the first apply: a host reads it only when it first starts.</p>
+<p><code>data_noncurrent_days</code> sets how long deleted or replaced app data stays recoverable. The example keeps it for 7 days. <code>daily_snapshots</code> sets how many daily copies of each host’s disk AWS keeps; the example keeps 7. Set <code>reboot_on_instance_check_failure</code> to <code>true</code> to reboot a host that stops responding for 3 minutes.</p>
 <p>Validate the configuration and read the plan before applying it:</p>
 <pre><code class="language-sh">tofu init
 tofu fmt
@@ -76,149 +82,106 @@ tofu plan -out=platform.tfplan
 tofu apply platform.tfplan
 
 tofu output hosts
-tofu output -raw deployment_bucket
-tofu output -raw data_bucket
+tofu output console
 </code></pre>
-<p>AWS charges begin after resources are created. The plan creates a virtual private cloud, subnets, an internet gateway, the host and its public address, a security group allowing ports 80 and 443 but no SSH, an instance role, and private versioned S3 buckets.</p>
-<p>Host setup installs CARLOS and AWS Systems Manager, creates the <code>carlos</code> user, and starts the edge service.</p>
+<p>AWS charges begin after resources are created. The plan creates a virtual private cloud, subnets, an internet gateway, the host and its public address, a security group allowing ports 80 and 443 but no SSH, an instance role, private versioned S3 buckets, and an alarm that moves the host to healthy hardware if AWS finds a fault underneath it.</p>
+<p>When the host first starts, it installs CARLOS, the console and AWS Systems Manager, creates the <code>carlos</code> user, makes your operator address the console’s operator, and starts the edge service and the console. The console starts read-only, without your private signing key.</p>
 <p>Run the host commands below through AWS Systems Manager Run Command, using <code>AWS-RunShellScript</code>. They run as root.</p>
-<p>Wait for cloud-init and check the edge service:</p>
+<p>Wait for cloud-init and check the edge service and the console:</p>
 <pre><code class="language-sh">cloud-init status --wait
-systemctl is-active carlos-edge
+systemctl is-active carlos-edge console
+curl -fsS http://127.0.0.1:8090/healthz
 </code></pre>
-<p>Use your secret manager’s secure delivery method for the private signing key. Keep it out of Run Command requests and logs.</p>
-<h2 id="4.-install-the-public-console" tabindex="-1">4. Install the public console</h2>
-<p>Install OpenSSL 3 on the host if it is missing, then download and verify the ARM64 console:</p>
-<pre><code class="language-sh">set -eu
-
-install_dir=&quot;$(mktemp -d /var/lib/carlos-console-install.XXXXXX)&quot;
-chmod 0700 &quot;$install_dir&quot;
-trap 'rm -rf &quot;$install_dir&quot;' EXIT
-cd &quot;$install_dir&quot;
-
-release_url=https://github.com/carlosframework/releases/releases/download/v0.28.15
-curl -fSLO &quot;$release_url/carlos-console-linux-arm64&quot;
-curl -fSLO &quot;$release_url/CONSOLE_SHA256SUMS.txt&quot;
-curl -fSLO &quot;$release_url/CONSOLE_SHA256SUMS.txt.sig&quot;
-
-printf '\060\052\060\005\006\003\053\145\160\003\041\000' &gt; public.der
-printf '%s' 'R+EO3qQ47VsuKl9Qq/pkDXBucPYvzp5lU2ut4zpnJPc=' | base64 -d &gt;&gt; public.der
-base64 -d CONSOLE_SHA256SUMS.txt.sig &gt; signature.bin
-
-openssl pkeyutl -verify -pubin -inkey public.der -keyform DER \
-  -rawin -in CONSOLE_SHA256SUMS.txt -sigfile signature.bin
-
-sha256sum -c --ignore-missing CONSOLE_SHA256SUMS.txt
-install -d -m 0755 /opt/carlos
-install -m0755 carlos-console-linux-arm64 /opt/carlos/console
-</code></pre>
-<p>This verifies CARLOS’s release signature, then the binary’s checksum. The verification key is different from your deployment signing key. Do not install the binary if either check fails.</p>
-<h2 id="5.-configure-and-start-the-console" tabindex="-1">5. Configure and start the console</h2>
-<p>Create the console environment file before adding its contents, so it is private from the start:</p>
-<pre><code class="language-sh">install -o root -g root -m 0600 /dev/null /etc/carlos/console.env
-</code></pre>
-<p>Write the following non-secret configuration into <code>/etc/carlos/console.env</code>. Replace the bucket and public-key placeholders with your values. Add the private signing key separately, as described below.</p>
-<pre><code class="language-env">AWS_REGION=eu-west-1
-CARLOS_DEPLOYMENT_BUCKET=DEPLOYMENT_BUCKET_OUTPUT
-CARLOS_RELEASE_PUBKEY=MATCHING_CARLOS_RELEASE_PUBKEY
-CARLOS_REGION=primary
-CARLOS_HIBERNATE_BUCKET=DATA_BUCKET_OUTPUT
-CARLOS_HIBERNATE_REGION=eu-west-1
-CARLOS_HIBERNATE_PREFIX=instances
-CONSOLE_ORIGIN=https://console.example.com
-CONSOLE_ADDR=127.0.0.1:8090
-CONSOLE_DB=/data/console/console.db
-CARLOS_REGISTRY=/data/registry.db
-PLATFORM_APPS_DOMAIN=apps.example.com
-CONSOLE_HOME_REGION=primary
-CONSOLE_RESERVE_PLATFORM_DOMAINS=true
-</code></pre>
-<p>The console-only file is read by the system service and is not shared with app processes. Do not add AWS static keys. The host role provides AWS access.</p>
-<pre><code class="language-sh">install -d -o carlos -g carlos -m0750 /data/console
-chown root:root /etc/carlos/console.env
-chmod 0600 /etc/carlos/console.env
-</code></pre>
-<p>To enter the private key, install the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html">Session Manager plugin</a> on your workstation, then open an interactive session using the instance ID from <code>tofu output hosts</code>:</p>
+<p>The response should be <code>ok v0.68.0</code>.</p>
+<h2 id="4.-give-the-console-its-signing-key" tabindex="-1">4. Give the console its signing key</h2>
+<p>The console needs the private <code>CARLOS_RELEASE_KEY</code> before it can promote releases. Deliver it from your secret manager over an interactive session, not through Run Command, so it stays out of Run Command requests and logs. Open the session using the instance ID from <code>tofu output console</code>:</p>
 <pre><code class="language-sh">aws ssm start-session --region eu-west-1 --target INSTANCE_ID
 </code></pre>
 <p>In that remote session, open a root Bash shell using the instance’s <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-getting-started-ssm-user-permissions.html">SSM administrative access</a>:</p>
 <pre><code class="language-sh">sudo /bin/bash
 </code></pre>
 <p>Run the following line, then paste only the private key value at the prompt. Input is hidden using the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging.html">AWS-recommended approach for sensitive session input</a>. Retrieve the value from your secret manager; do not paste it as a shell command.</p>
-<pre><code class="language-bash">set +x; IFS= read -r -s -p &quot;Private release key: &quot; release_seed &amp;&amp; test -n &quot;$release_seed&quot; &amp;&amp; printf &quot;CARLOS_RELEASE_KEY=%s\n&quot; &quot;$release_seed&quot; &gt;&gt; /etc/carlos/console.env; unset release_seed; printf &quot;\n&quot;
+<pre><code class="language-bash">set +x; IFS= read -r -s -p "Private release key: " release_seed &amp;&amp; test -n "$release_seed" &amp;&amp; printf "CARLOS_RELEASE_KEY=%s\n" "$release_seed" &gt; /etc/carlos/release.env; unset release_seed; printf "\n"
 </code></pre>
-<p>Do this once on a fresh configuration file, then exit the interactive shell and session. The key stays in the root-owned file; it is not sent in a Run Command request.</p>
-<p>Create <code>/etc/systemd/system/console.service</code>:</p>
-<pre><code class="language-ini">[Unit]
-Description=CARLOS console
-After=network-online.target carlos-edge.service
-Wants=network-online.target
-
-[Service]
-User=carlos
-Group=carlos
-EnvironmentFile=/etc/carlos/console.env
-ExecStart=/opt/carlos/console serve
-Restart=on-failure
-RestartSec=2
-NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
-ReadWritePaths=/data /run/carlos
-PrivateTmp=yes
-
-[Install]
-WantedBy=multi-user.target
+<p>Restart the console so it loads the key, then check its log:</p>
+<pre><code class="language-sh">systemctl restart console
+journalctl -u console --since -2min
 </code></pre>
-<p>Start the console:</p>
-<pre><code class="language-sh">systemctl daemon-reload
-systemctl enable --now console
-curl -fsS http://127.0.0.1:8090/healthz
-</code></pre>
-<p>The response should be <code>ok v0.28.15</code>. The health endpoint alone does not confirm that promotions are enabled: the console also starts without a signing key. Check the service log for configuration errors and for “promotions disabled” before deploying. Grant the first operator before external sign-in:</p>
-<pre><code class="language-sh">runuser -u carlos -- /opt/carlos/console grant --operator YOU@example.com
-</code></pre>
-<p>Use a Keymail address. The console can sign in any email address once console email is set up, but this walkthrough does not set it up, so until then it signs in Keymail addresses only. No OAuth client registration is needed.</p>
-<h2 id="6.-add-the-console-route-and-dns-records" tabindex="-1">6. Add the console route and DNS records</h2>
-<p>Register the console with the edge service:</p>
-<pre><code class="language-sh">runuser -u carlos -- /opt/carlos/carlos add \
-  --app console \
-  --kind service \
-  --addr 127.0.0.1:8090 \
-  --unit console.service \
-  console.example.com
-</code></pre>
+<p>The health endpoint alone does not confirm that promotions are enabled. If the log since the restart says “promotions disabled”, the key did not load. Exit the root shell and the session when it is done. The key stays in the root-owned file.</p>
+<h2 id="5.-add-the-dns-records" tabindex="-1">5. Add the DNS records</h2>
+<p>These records make your console public. Anyone with a Keymail address who finds it can sign in, get an account of their own and deploy apps to your host. CARLOS has no setting to stop that yet, so don’t keep anything on this host that shouldn’t sit beside a stranger’s app. A <a href="/docs/plans/">plan catalog</a> limits how much each account can use.</p>
 <p>Create these DNS records:</p>
 <ul>
 <li><code>console.example.com</code> points to the host’s public address.</li>
 <li><code>*.apps.example.com</code> points to the same address.</li>
 </ul>
-<p>Use DNS-only A records and the public address from <code>tofu output hosts</code>.</p>
+<p>Use DNS-only A records and the public address from <code>tofu output console</code>.</p>
 <p>The edge service obtains a certificate for each hostname through HTTP-01 validation. Ports 80 and 443 must be reachable from the internet. The templates do not configure automatic wildcard certificates through Route 53.</p>
 <p>Check the public console:</p>
 <pre><code class="language-sh">curl -fsS https://console.example.com/healthz
 </code></pre>
-<p>Open the console in a browser and sign in with that Keymail address. Follow the onboarding steps to create your first account. Do not expose port 8090.</p>
-<h2 id="7.-deploy-your-first-app" tabindex="-1">7. Deploy your first app</h2>
-<p>On your workstation, point the CARLOS CLI at your console:</p>
+<p>Open the console in a browser and sign in with your operator’s Keymail address. You start in <code>ops</code>, the account for running the platform. Do not expose port 8090.</p>
+<h2 id="6.-deploy-your-first-app" tabindex="-1">6. Deploy your first app</h2>
+<p>On your workstation, sign in to your console with the CARLOS CLI and create an account for your apps:</p>
 <pre><code class="language-sh">carlos auth login --console https://console.example.com
-carlos auth default --project https://console.example.com
-carlos auth whoami
+carlos auth default https://console.example.com
+carlos accounts create --name my-apps
 </code></pre>
-<p>Download, test and build the Notes sample with Go 1.26 or later, as in the <a href="/start/#panel-hand">hand-built app instructions</a>. CARLOS CLI v0.28.15 does not create the instance during a deploy, so create it and set its address first, then deploy:</p>
-<pre><code class="language-sh">carlos apps create --app notes
-carlos instances enable --app notes
-carlos instances create --app notes --host notes.YOUR_ACCOUNT_ID.apps.example.com --channel edge
-carlos env set --app notes NOTES_ORIGIN=https://notes.YOUR_ACCOUNT_ID.apps.example.com
-carlos deploy --app notes ./notes-linux-arm64
+<p>Download, test and build the Notes sample with Go 1.26 or later, as in the <a href="/start/#panel-hand">hand-built app instructions</a>. Then create the app and deploy it:</p>
+<pre><code class="language-sh">carlos apps create --account-id YOUR_ACCOUNT_ID --app notes
+carlos deploy --account-id YOUR_ACCOUNT_ID --app notes \
+  --env NOTES_ORIGIN=https://notes.YOUR_ACCOUNT_ID.apps.example.com \
+  ./notes-linux-arm64
 </code></pre>
-<p>Replace <code>YOUR_ACCOUNT_ID</code> with the account short ID printed by <code>whoami</code>, and <code>apps.example.com</code> with your app domain. The <a href="/docs/cli/">CARLOS CLI guide</a> covers the other commands.</p>
+<p>Replace <code>YOUR_ACCOUNT_ID</code> with the account short ID printed by <code>carlos accounts create</code>, and <code>apps.example.com</code> with your app domain. The deploy creates the app’s first instance, sets its public address and prints the live URL. The <a href="/docs/cli/">CARLOS CLI guide</a> covers the other commands.</p>
 <p>After deployment, check the URL printed by the CLI and confirm the response includes the expected <code>X-Carlos-Version</code> value.</p>
 <p>For apps that need secrets, run <code>carlos secrets genkey</code> on your trusted workstation. Put <code>CARLOS_SECRETS_KEY</code> in <code>/etc/carlos/host.env</code> on each host and <code>CARLOS_SECRETS_PUBKEY</code> in <code>/etc/carlos/console.env</code>. Keep both files root-owned with mode <code>0600</code>, then run <code>systemctl restart carlos-edge console</code> on the host. These sealing keys are a separate pair from your release signing keys; keep the private key out of Git and OpenTofu state.</p>
-<h2 id="8.-prepare-before-customers-use-it" tabindex="-1">8. Prepare before customers use it</h2>
-<p>This single-host walkthrough ends with a trial installation. The templates do not install a standalone Litestream service for the console or its always-on database, so do not treat the console database as backed up.</p>
-<p>Configure continuous backups for <code>/data/console/console.db</code> and <code>/data/registry.db</code>. Test a restore. Protect the deployment signing key and any sealing keys separately.</p>
-<p>CARLOS replicates hibernating app state through the platform, but that does not replace console backups. Before customer use, add spare host capacity, traffic steering with health checks, a host-failure test, and protected shared state.</p>
+<h2 id="7.-prepare-before-customers-use-it" tabindex="-1">7. Prepare before customers use it</h2>
+<p>This walkthrough ends with a trial installation. AWS snapshots each host’s disk every day at about 03:00 UTC and keeps the newest seven, because the example settings include <code>daily_snapshots = 7</code>. Those snapshots are the only copy of the console’s database, so you could lose up to a day of console changes. AWS charges for the storage they use. Apps that sleep when idle are safer: CARLOS copies their SQLite databases to the data bucket as they change. Run <code>carlos instances backups</code> with <code>--app</code> and <code>--instance</code> to see an app’s copy.</p>
+<p>Test a restore before you rely on it: create a volume from a snapshot, attach it to a test host, copy its whole <code>/data/console</code> folder and open <code>console.db</code> in the copy. The snapshots also hold your private signing key, so limit who can read them. Keep that key and any sealing keys in your secret manager too.</p>
+<p>Before customer use, add spare host capacity, traffic steering with health checks, a host-failure test, and protected shared state.</p>
+<h2 id="8.-update-carlos" tabindex="-1">8. Update CARLOS</h2>
+<p>Read the “For operators” notes in the <a href="/platform/changelog/">changelog</a> for every release between yours and the new one. They say if you can go back afterwards. Check that last night’s snapshot finished.</p>
+<p>Use the latest release for every step. Update the console first. Run this on its host through Run Command, with the new version and your console’s domain:</p>
+<pre><code class="language-sh">set -eu
+version=v0.68.0
+domain=console.example.com
+release=https://github.com/carlosframework/releases/releases/download/$version
+work="$(mktemp -d /var/lib/carlos-console.XXXXXX)"
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+curl -fsSLO "$release/carlos-console-linux-arm64"
+curl -fsSLO "$release/CONSOLE_SHA256SUMS.txt"
+curl -fsSLO "$release/CONSOLE_SHA256SUMS.txt.sig"
+printf '\060\052\060\005\006\003\053\145\160\003\041\000' &gt; key.der
+printf '%s' 'R+EO3qQ47VsuKl9Qq/pkDXBucPYvzp5lU2ut4zpnJPc=' | base64 -d &gt;&gt; key.der
+base64 -d CONSOLE_SHA256SUMS.txt.sig &gt; sums.sig
+openssl pkeyutl -verify -pubin -inkey key.der -keyform DER \
+  -rawin -in CONSOLE_SHA256SUMS.txt -sigfile sums.sig
+sha256sum -c --ignore-missing CONSOLE_SHA256SUMS.txt
+install -d -m 0755 "/opt/carlos/versions/$version"
+install -m 0755 carlos-console-linux-arm64 "/opt/carlos/versions/$version/console"
+old="$(readlink "/opt/carlos/live/$domain")"
+if [ "$old" != "/opt/carlos/versions/$version/console" ]; then
+  install -d -m 0755 /opt/carlos/previous
+  ln -sfn "$old" "/opt/carlos/previous/$domain"
+fi
+ln -sfn "/opt/carlos/versions/$version/console" "/opt/carlos/live/$domain"
+systemctl restart console
+curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8090/healthz
+</code></pre>
+<p>The last line should be <code>ok v0.68.0</code>, with your new version. The console is out for a few seconds and your apps keep serving. If the new version doesn’t start and its notes don’t rule out going back, put the old one back:</p>
+<pre><code class="language-sh">domain=console.example.com
+ln -sfn "$(readlink "/opt/carlos/previous/$domain")" "/opt/carlos/live/$domain"
+systemctl restart console
+</code></pre>
+<p>Then update the CLI on your workstation, and the hosts through your console:</p>
+<pre><code class="language-sh">carlos update
+carlos system update --channel stable --version v0.68.0
+carlos system status
+</code></pre>
+<p>Each host installs the release within about ten minutes, and goes back to the old one by itself if the new one doesn’t start. Run <code>carlos system status</code> again until every host reads <code>current</code>.</p>
+<p>Last, run <code>git fetch upstream</code> and merge <code>upstream/main</code> into your infrastructure repository, so that any host you add later starts on the new release. Read the plan before you apply it. It should not replace a running host.</p>
 <h3 id="outside-aws" tabindex="-1">Outside AWS</h3>
 <p>Hosts outside AWS can run CARLOS. An S3-compatible endpoint changes the storage endpoint only. Email through SES, managed storage access through IAM, and latency-based DNS through Route 53 remain AWS integrations. This guide does not cover a deployment without AWS services.</p>
 </main>
