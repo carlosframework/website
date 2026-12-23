@@ -13,6 +13,7 @@ body.inner-page { --page-gutter:0px; }
 .local-nav a {color:#b9d7cd;}
 .hero-actions {display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;margin-top:2rem;}
 .hero-actions a {color:var(--mint);font-weight:600;}
+.inner-hero .hero-actions a:not(.primary) {color:#82c9b5;}
 .hero-actions .primary {background:var(--lime);color:#142823;border-radius:999px;padding:.8rem 1.35rem;text-decoration:none;}
 .love-letter {font-size:1.15rem;line-height:1.8;border:1px solid color-mix(in srgb,var(--lavender) 35%,transparent);border-radius:8px;background:color-mix(in srgb,var(--lavender) 6%,transparent);padding:1.25rem 1.5rem;max-width:50rem;}
 .trust-table {width:100%;border-collapse:collapse;margin-top:2rem;text-align:left;}

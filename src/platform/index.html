@@ -32,11 +32,13 @@
   <path d="m21.854 2.147-10.94 10.939" />
 </svg><div><h3>Deployments</h3>
 <ul>
-<li>Deploy full-stack apps and static sites.</li>
+<li>Deploy single binaries, container images and static sites.</li>
+<li>Run Rails, Laravel and Django apps.</li>
 <li>Use signed releases and named deployment channels.</li>
 <li>Create previews for code branches.</li>
 <li>Add promotion pipelines with bake windows and approvals.</li>
 <li>Roll back releases and swap builds without downtime on configured hosts.</li>
+<li>Promote the exact build that staging tested.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="12" cy="12" r="10" />
   <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
@@ -44,9 +46,11 @@
 </svg><div><h3>Hosting and regions</h3>
 <ul>
 <li>Place each tenant's apps in a chosen region.</li>
-<li>Hibernate idle apps and wake them on request (typically &lt;500ms).</li>
+<li>Hibernate idle apps and wake them on request, usually in about a second.</li>
 <li>Run apps on customer-owned fleets or on-premises compute.</li>
 <li>Add optional sidecars for background processes.</li>
+<li>Run several copies of a stateless app across a fleet.</li>
+<li>Keep a second server ready to take over an app, when enabled.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <ellipse cx="12" cy="5" rx="9" ry="3" />
   <path d="M3 5V19A9 3 0 0 0 21 19V5" />
@@ -57,14 +61,17 @@
 <li>Download and query current or historical database snapshots.</li>
 <li>Use object storage per app or configuration environment.</li>
 <li>Manage storage credentials and usage from the platform.</li>
+<li>Restore and check backups every night, with an alert if one fails.</li>
+<li>Keep an object store in a chosen region, when enabled.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
   <path d="m21.854 2.147-10.94 10.939" />
-</svg><div><h3>Email sending</h3>
+</svg><div><h3>Email and app services</h3>
 <ul>
 <li>Send email from verified domains through SMTP backed by Amazon SES.</li>
 <li>Receive delivery, bounce and complaint events with signed callbacks.</li>
 <li>Track delivery counts and daily sending caps.</li>
+<li>Optionally send Apple push notifications, render PDFs and convert video and audio.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="16" y="16" width="6" height="6" rx="1" />
   <rect x="2" y="16" width="6" height="6" rx="1" />
@@ -77,6 +84,9 @@
 <li>Use optional IP geolocation: country, region and approximate coordinates.</li>
 <li>Look up IP addresses through the CLI or API.</li>
 <li>Steer domain traffic by network latency when enabled.</li>
+<li>Get a domain’s certificate ready before you move its DNS.</li>
+<li>Send different paths of one hostname to different apps.</li>
+<li>Buy domains in the console, when a registrar is set up.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
   <path d="m9 12 2 2 4-4" />
@@ -86,6 +96,8 @@
 <li>Run scans on demand and keep recorded results.</li>
 <li>Optionally block reads of objects identified as infected.</li>
 <li>Use scoped automation credentials and owner or member permissions.</li>
+<li>Block requests that probe for secrets, and set rate limits.</li>
+<li>Put an app behind a password, or limit it to members of your account.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <line x1="21" x2="14" y1="4" y2="4" />
   <line x1="10" x2="3" y1="4" y2="4" />
@@ -102,6 +114,8 @@
 <li>Give your agent skills for operating the platform.</li>
 <li>Manage sealed secrets, environment variables and feature flags.</li>
 <li>Schedule jobs and run one-off commands.</li>
+<li>Open a terminal on a running instance.</li>
+<li>Approve an agent’s sign-in from a link.</li>
 </ul></div></article><article><svg class="feature-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M4 10c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8H4" />
   <polyline points="8 22 4 18 8 14" />
@@ -111,7 +125,8 @@
 <li>Group errors and availability events by cause.</li>
 <li>Add optional analytics without cookies.</li>
 <li>Review activity history and roll out platform updates in stages.</li>
-</ul></div></article></div></div></section><section class="inner-section alt"><div class="wrap"><div class="hero-actions"><a href="/docs/" class=""><span >Platform documentation</span></a><a href="/start/" class=""><span >Get started</span></a></div><p class="release-note"><a href="https://github.com/carlosframework/releases/releases/tag/v0.28.9" class=""><span >Checked against v0.28.9 · 22 October 2026</span></a></p></div></section></main><footer></footer>
+<li>Get alerts in Slack, by email or by webhook.</li>
+</ul></div></article></div></div></section><section class="inner-section alt"><div class="wrap"><div class="hero-actions"><a href="/docs/" class=""><span >Platform documentation</span></a><a href="/start/" class=""><span >Get started</span></a></div><p class="release-note"><a href="https://github.com/carlosframework/releases/releases/tag/v0.68.0" class=""><span >Checked against v0.68.0 · 23 December 2026</span></a></p></div></section></main><footer></footer>
 
 
 </body></html>
