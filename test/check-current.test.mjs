@@ -46,6 +46,9 @@ for (const [what, templatePins] of [
 test("a page naming an unpublished release is behind", () => {
   assert.equal(judge(facts({ changelogTop: "v0.69.0", graceHours: 48 })).state, "behind");
 });
+test("an unpublished release on one page isn't excused by another being recently behind", () => {
+  assert.equal(judge(facts({ ...behindGuide, changelogTop: "v0.69.0", graceHours: 48 })).state, "behind");
+});
 
 test("a failed fetch exits 2 and never says current", async () => {
   const lines = [];

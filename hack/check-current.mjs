@@ -24,10 +24,12 @@ export function older(a, b) {
   return false;
 }
 
+const newestOf = (releases) => releases.reduce((a, r) => (a && !older(a.tag, r.tag) ? a : r), null);
+
 // releases: [{tag, publishedAt}]. templatePins: {host, console, onMain}, read
 // at the commit the guide names.
 export function judge({ releases, now, graceHours, pins, changelogTop, templatePins }) {
-  const newest = releases.reduce((a, r) => (a && !older(a.tag, r.tag) ? a : r), null);
+  const newest = newestOf(releases);
   if (!newest) throw new Error("no releases to compare with");
   const latest = newest.tag;
   const problems = [];
@@ -40,7 +42,9 @@ export function judge({ releases, now, graceHours, pins, changelogTop, templateP
     ["the template's console", templatePins.console],
   ];
   for (const [what, v] of named) if (v !== latest) problems.push(`${what}: ${v}, latest is ${latest}`);
-  const wrong = [];
+  const wrong = named
+    .filter(([, v]) => /^v\d+\.\d+\.\d+$/.test(v) && older(latest, v))
+    .map(([what, v]) => `${what} names ${v}, which isn't released`);
   if (!templatePins.onMain) wrong.push(`the guide's template commit ${pins.template} is not on the template's main branch`);
   else if (![templatePins.host, templatePins.console].every((v) => /^v\d+\.\d+\.\d+$/.test(v)))
     wrong.push("the template at the guide's commit doesn't pin a release for both the hosts and the console");
@@ -52,8 +56,7 @@ export function judge({ releases, now, graceHours, pins, changelogTop, templateP
   // newest one is always recent.
   const oldest = named.map(([, v]) => v).reduce((a, b) => (older(b, a) ? b : a));
   const missed = releases.filter((r) => older(oldest, r.tag)).map((r) => Date.parse(r.publishedAt));
-  // Nothing missed means a page names a release that isn't published.
-  const hours = missed.length === 0 ? Infinity : (now - Math.min(...missed)) / HOUR;
+  const hours = (now - Math.min(...missed)) / HOUR;
   return { state: hours <= graceHours ? "waiting" : "behind", problems };
 }
 
@@ -109,7 +112,7 @@ export async function main({ graceHours, now = Date.now(), log = console.log, ..
     return 2;
   }
   const { state, problems } = judge({ ...facts, now, graceHours });
-  log(`${state}: ${facts.releases[0].tag} is the latest release`);
+  log(`${state}: ${newestOf(facts.releases).tag} is the latest release`);
   for (const p of problems) log(`  ${p}`);
   return state === "behind" ? 1 : 0;
 }

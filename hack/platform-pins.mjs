@@ -3,7 +3,9 @@
 // hack/check-current.mjs are the two commands built on this.
 
 const VERSION = /^v\d+\.\d+\.\d+$/;
-const ANY_VERSION = /v\d+\.\d+\.\d+/g;
+const ANY_VERSION = /\bv\d+\.\d+\.\d+/g;
+// v0.68.0-rc1 or v0.68.0.1: not a release these pages may name.
+const NOT_A_RELEASE = /\bv\d+\.\d+\.\d+(?!\d)(?:[-+]\w|\.\d|[A-Za-z_])[\w.+-]*/;
 // The guide tells readers of its first edition to reinstall, and names the
 // release that edition used. That one never moves.
 const HISTORY = /which used v\d+\.\d+\.\d+/g;
@@ -19,6 +21,8 @@ function only(matches, what) {
 const outsideHistory = (html) => html.replace(HISTORY, "");
 
 export function readPins({ platformHtml, guideHtml }) {
+  const odd = `${platformHtml}\n${guideHtml}`.match(NOT_A_RELEASE);
+  if (odd) throw new Error(`${odd[0]} is not a vX.Y.Z release`);
   const link = only([...platformHtml.matchAll(RELEASE_LINK)], "release link on the Platform page");
   const checked = only([...platformHtml.matchAll(CHECKED)], "“Checked against” line on the Platform page");
   if (link[2] !== checked[2]) throw new Error(`the Platform page says ${checked[2]} but links to ${link[2]}`);
@@ -37,7 +41,9 @@ export function longDate(iso) {
 export function movePins(pages, { version, date, template }) {
   if (!VERSION.test(version)) throw new Error(`not a vX.Y.Z release: ${version}`);
   if (!/^[0-9a-f]{40}$/.test(template)) throw new Error("the template commit must be the full 40 characters");
-  readPins(pages); // throws when a page no longer has the shape this expects
+  const before = readPins(pages); // throws when a page no longer has the shape this expects
+  // A second version on the guide may be another tool's, which must not move.
+  if (before.guide.length !== 1) throw new Error(`the guide names more than one version: ${before.guide.join(", ")}`);
   const when = longDate(date);
   const kept = [];
   const moved = {

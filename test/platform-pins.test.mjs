@@ -45,3 +45,13 @@ for (const [what, bad] of [
   ["a short template commit", { template: "abcdef0" }],
   ["a date that does not exist", { date: "2026-02-30" }],
 ]) test(`refuses ${what}`, () => assert.throws(() => movePins(pages, { ...to, ...bad })));
+
+test("a release candidate is not a release", () => {
+  const guideHtml = pages.guideHtml.replace("version=v0.68.0", "version=v0.68.0-rc1");
+  assert.throws(() => readPins({ ...pages, guideHtml }), /v0\.68\.0-rc1 is not/);
+});
+
+test("refuses to move a guide that names another version too", () => {
+  const guideHtml = `${pages.guideHtml}<p>Needs OpenTofu v1.11.0.</p>`;
+  assert.throws(() => movePins({ ...pages, guideHtml }, to), /more than one version: v0\.68\.0, v1\.11\.0/);
+});
