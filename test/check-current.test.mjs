@@ -54,6 +54,11 @@ test("a version that equals the latest only as a number is behind", () => {
   assert.equal(judge(facts({ changelogTop: "v0.068.0", graceHours: 48 })).state, "behind");
 });
 
+test("a malformed changelog version is behind, even while another page waits", () => {
+  for (const changelogTop of ["v0.68.0-rc1", "v0.068.0"])
+    assert.equal(judge(facts({ ...behindGuide, changelogTop, graceHours: 48 })).state, "behind", changelogTop);
+});
+
 test("a failed fetch exits 2 and never says current", async () => {
   const lines = [];
   const code = await main({ graceHours: 48, log: (l) => lines.push(l), get: async () => { throw new Error("offline"); } });
@@ -64,7 +69,7 @@ test("reads the pages end to end", async () => {
   const get = async (url) => {
     if (url.includes("api.github.com")) return [{ tag_name: "v0.68.0", published_at: ago(5), draft: false, prerelease: false }];
     if (url.endsWith("/changelog/")) return '<h2><a href="#v0-68-0">v0.68.0</a></h2>';
-    if (url.endsWith("/self-host/")) return "git checkout --detach abcdef0 ok v0.68.0";
+    if (url.endsWith("/self-host/")) return "git checkout --detach abcdef0 version=v0.68.0 --version v0.68.0 ";
     return 'releases/tag/v0.68.0" Checked against v0.68.0 · 23 December 2026';
   };
   const code = await main({ graceHours: 0, now, log: () => {}, get, template: () => ({ host: "v0.68.0", console: "v0.68.0", onMain: true }) });

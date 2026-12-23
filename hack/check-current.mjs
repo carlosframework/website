@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { readPins } from "./platform-pins.mjs";
+import { isRelease, readPins } from "./platform-pins.mjs";
 
 const HOUR = 3600_000;
 const TEMPLATE_REPO = "https://amadan.net/carlos/opentofu";
@@ -43,11 +43,9 @@ export function judge({ releases, now, graceHours, pins, changelogTop, templateP
   ];
   for (const [what, v] of named) if (v !== latest) problems.push(`${what}: ${v}, latest is ${latest}`);
   const wrong = named
-    .filter(([, v]) => /^v\d+\.\d+\.\d+$/.test(v) && older(latest, v))
-    .map(([what, v]) => `${what} names ${v}, which isn't released`);
+    .filter(([, v]) => !isRelease(v) || older(latest, v))
+    .map(([what, v]) => `${what}: ${v} isn't a published release`);
   if (!templatePins.onMain) wrong.push(`the guide's template commit ${pins.template} is not on the template's main branch`);
-  else if (![templatePins.host, templatePins.console].every((v) => /^v\d+\.\d+\.\d+$/.test(v)))
-    wrong.push("the template at the guide's commit doesn't pin a release for both the hosts and the console");
   else if (templatePins.host !== templatePins.console) wrong.push("the template pins different releases for the hosts and the console");
   if (problems.length === 0 && wrong.length === 0) return { state: "current", problems };
   // Something inconsistent is wrong whatever its age.
@@ -98,7 +96,7 @@ export async function gather({ get = read, template = templateAt } = {}) {
     .filter((r) => !r.draft && !r.prerelease && /^v\d+\.\d+\.\d+$/.test(r.tag_name))
     .map((r) => ({ tag: r.tag_name, publishedAt: r.published_at }));
   const pins = readPins({ platformHtml, guideHtml });
-  const changelogTop = changelog.match(/<h[23][^>]*>\s*(?:<[^>]+>\s*)*(v\d+\.\d+\.\d+)/)?.[1];
+  const changelogTop = changelog.match(/<h[23][^>]*>\s*(?:<[^>]+>\s*)*(v\d[^\s<]*)/)?.[1];
   if (!changelogTop) throw new Error("the changelog page names no release");
   return { releases, pins, changelogTop, templatePins: template(pins.template) };
 }

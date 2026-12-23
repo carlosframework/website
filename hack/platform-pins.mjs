@@ -13,6 +13,8 @@ const COMMIT = /(git checkout --detach )([0-9a-f]{7,40})\b/g;
 const RELEASE_LINK = /(releases\/tag\/)(v\d+\.\d+\.\d+)(")/g;
 const CHECKED = /(Checked against )(v\d+\.\d+\.\d+)( · )(\d{1,2} [A-Z][a-z]+ \d{4})/g;
 
+export const isRelease = (v) => VERSION.test(v);
+
 function only(matches, what) {
   if (matches.length !== 1) throw new Error(`expected one ${what}, found ${matches.length}`);
   return matches[0];
@@ -23,9 +25,11 @@ const outsideHistory = (html) => html.replace(HISTORY, "");
 export function readPins({ platformHtml, guideHtml }) {
   const odd = `${platformHtml}\n${guideHtml}`.match(NOT_A_RELEASE);
   if (odd) throw new Error(`${odd[0]} is not a vX.Y.Z release`);
-  // A command that sets a version must name one the rest of this can see.
-  for (const [, v] of guideHtml.matchAll(/(?:\bversion=|--version )([^\s<]*)/g))
-    if (!VERSION.test(v)) throw new Error(`the guide's commands set version ${v}, which is not a vX.Y.Z release`);
+  // The console and host update commands each set a version.
+  for (const [what, set] of [["version=", /\bversion=([^\s<]*)/g], ["--version", /--version ([^\s<]*)/g]]) {
+    const v = only([...guideHtml.matchAll(set)], `${what} in the guide's update commands`)[1];
+    if (!isRelease(v)) throw new Error(`the guide's commands set version ${v}, which is not a vX.Y.Z release`);
+  }
   const link = only([...platformHtml.matchAll(RELEASE_LINK)], "release link on the Platform page");
   const checked = only([...platformHtml.matchAll(CHECKED)], "“Checked against” line on the Platform page");
   if (link[2] !== checked[2]) throw new Error(`the Platform page says ${checked[2]} but links to ${link[2]}`);

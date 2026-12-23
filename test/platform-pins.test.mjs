@@ -9,7 +9,7 @@ const sha = "0123456789abcdef0123456789abcdef01234567";
 const to = { version: "v0.99.0", date: "2026-12-24", template: sha };
 const pages = {
   platformHtml: '<a href="https://github.com/carlosframework/releases/releases/tag/v0.68.0">Checked against v0.68.0 · 23 December 2026</a>',
-  guideHtml: "<p>Installs CARLOS v0.68.0. An earlier version of this guide, which used v0.28.15, needs a reinstall.</p><code>git checkout --detach abcdef0\nversion=v0.68.0</code><p>ok v0.68.0</p>",
+  guideHtml: "<p>Installs CARLOS v0.68.0. An earlier version of this guide, which used v0.28.15, needs a reinstall.</p><code>git checkout --detach abcdef0\nversion=v0.68.0\ncarlos system update --version v0.68.0\n</code><p>ok v0.68.0</p>",
 };
 
 test("moves every pin", () => {
@@ -55,6 +55,14 @@ test("a command's version without its v, or with a leading zero, is not a releas
   for (const bad of ["0.67.0", "v0.068.0", "v0.68.00", "latest"]) {
     const guideHtml = pages.guideHtml.replace("version=v0.68.0", `version=${bad}`);
     assert.throws(() => readPins({ ...pages, guideHtml }), /not a vX\.Y\.Z release/, bad);
+  }
+});
+
+test("a guide missing either update version throws", () => {
+  for (const gone of ["version=v0.68.0", "--version v0.68.0"]) {
+    const guideHtml = live.guideHtml.replace(new RegExp(gone.replace(/v0.*/, "v[\\d.]+")), "");
+    assert.notEqual(guideHtml, live.guideHtml);
+    assert.throws(() => readPins({ ...live, guideHtml }), /in the guide's update commands/, gone);
   }
 });
 
