@@ -27,8 +27,8 @@
 <main class="hosting-guide self-host-tutorial">
 <h1 id="self-host-carlos-platform" tabindex="-1">Self-host CARLOS Platform</h1>
 <p>A single AWS host can run a CARLOS console and your first app. This walkthrough starts with one host and covers the console, DNS and your first app.</p>
-<p>This walkthrough installs CARLOS v0.71.0 on new infrastructure. Upgrading an installation made from an earlier version of this guide, which used v0.28.15, is not supported yet: install afresh instead.</p>
-<p>Install Git, OpenTofu 1.11 or later (below 2.0), the AWS CLI with the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html">Session Manager plugin</a>, and the <a href="https://github.com/carlosframework/releases/releases/tag/v0.71.0">CARLOS CLI v0.71.0</a>. Authenticate the AWS CLI with an account allowed to provision infrastructure. You also need a domain you control, and a <a href="https://keymail.dev">Keymail</a> address to sign in to your console with.</p>
+<p>This walkthrough installs CARLOS v0.71.1 on new infrastructure. Upgrading an installation made from an earlier version of this guide, which used v0.28.15, is not supported yet: install afresh instead.</p>
+<p>Install Git, OpenTofu 1.11 or later (below 2.0), the AWS CLI with the <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html">Session Manager plugin</a>, and the <a href="https://github.com/carlosframework/releases/releases/tag/v0.71.1">CARLOS CLI v0.71.1</a>. Authenticate the AWS CLI with an account allowed to provision infrastructure. You also need a domain you control, and a <a href="https://keymail.dev">Keymail</a> address to sign in to your console with.</p>
 <p>The example uses Debian 13 on an ARM64 host with a <code>t4g.small</code> instance, 2 virtual CPUs, 2 GiB of memory, and a 20 GiB encrypted general-purpose SSD. Size storage and memory for your apps as they grow. You do not need a separate SQL server or container orchestrator.</p>
 <h2 id="1.-choose-a-topology" tabindex="-1">1. Choose a topology</h2>
 <p>The public <a href="https://amadan.net/carlos/opentofu">OpenTofu repository</a> provides these examples:</p>
@@ -44,12 +44,12 @@
 <p>Clone the templates and create a private repository for your copy.</p>
 <pre><code class="language-sh">git clone https://amadan.net/carlos/opentofu carlos-infrastructure
 cd carlos-infrastructure
-git checkout --detach 65c6503fa6937c85de4a3ed4cc787ba94acbd6df
+git checkout --detach 5edbef84dc529b9aa85feef4b42beb45d41c949a
 git switch -c infrastructure
 git remote rename origin upstream
 git remote add origin YOUR_PRIVATE_REPOSITORY_URL
 </code></pre>
-<p>The checkout is pinned to the template revision used here, which installs CARLOS v0.71.0.</p>
+<p>The checkout is pinned to the template revision used here, which installs CARLOS v0.71.1.</p>
 <p>Keep the <code>modules/</code> and <code>examples/</code> layout intact. The included <code>.gitignore</code> excludes secrets, variable files, state and saved plans.</p>
 <p>State is local by default. Use protected, encrypted shared state for a production team.</p>
 <p>Create the deployment signing key on a trusted workstation:</p>
@@ -92,7 +92,7 @@ tofu output console
 systemctl is-active carlos-edge console
 curl -fsS http://127.0.0.1:8090/healthz
 </code></pre>
-<p>The response should be <code>ok v0.71.0</code>.</p>
+<p>The response should be <code>ok v0.71.1</code>.</p>
 <h2 id="4.-give-the-console-its-signing-key" tabindex="-1">4. Give the console its signing key</h2>
 <p>The console needs the private <code>CARLOS_RELEASE_KEY</code> before it can promote releases. Deliver it from your secret manager over an interactive session, not through Run Command, so it stays out of Run Command requests and logs. Open the session using the instance ID from <code>tofu output console</code>:</p>
 <pre><code class="language-sh">aws ssm start-session --region eu-west-1 --target INSTANCE_ID
@@ -144,7 +144,7 @@ carlos deploy --account-id YOUR_ACCOUNT_ID --app notes \
 <p>Read the “For operators” notes in the <a href="/platform/changelog/">changelog</a> for every release between yours and the new one. They say if you can go back afterwards. Check that last night’s snapshot finished.</p>
 <p>Use the latest release for every step. Update the console first. Run this on its host through Run Command, with the new version and your console’s domain:</p>
 <pre><code class="language-sh">set -eu
-version=v0.71.0
+version=v0.71.1
 domain=console.example.com
 release=https://github.com/carlosframework/releases/releases/download/$version
 work="$(mktemp -d /var/lib/carlos-console.XXXXXX)"
@@ -170,14 +170,14 @@ ln -sfn "/opt/carlos/versions/$version/console" "/opt/carlos/live/$domain"
 systemctl restart console
 curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8090/healthz
 </code></pre>
-<p>The last line should be <code>ok v0.71.0</code>, with your new version. The console is out for a few seconds and your apps keep serving. If the new version doesn’t start and its notes don’t rule out going back, put the old one back:</p>
+<p>The last line should be <code>ok v0.71.1</code>, with your new version. The console is out for a few seconds and your apps keep serving. If the new version doesn’t start and its notes don’t rule out going back, put the old one back:</p>
 <pre><code class="language-sh">domain=console.example.com
 ln -sfn "$(readlink "/opt/carlos/previous/$domain")" "/opt/carlos/live/$domain"
 systemctl restart console
 </code></pre>
 <p>Then update the CLI on your workstation, and the hosts through your console:</p>
 <pre><code class="language-sh">carlos update
-carlos system update --channel stable --version v0.71.0
+carlos system update --channel stable --version v0.71.1
 carlos system status
 </code></pre>
 <p>Each host installs the release within about ten minutes, and goes back to the old one by itself if the new one doesn’t start. Run <code>carlos system status</code> again until every host reads <code>current</code>.</p>
