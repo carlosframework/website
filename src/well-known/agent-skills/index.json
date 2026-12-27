@@ -7,14 +7,14 @@
       "type": "skill-md",
       "description": "Start a CARLOS app, new or ported from another stack, from the first conversation with the operator to a polished first slice and, when they want it, a deploy. Begins with an interview; load setup, deployment and service guidance only when the task reaches them. For tenancy, trust or hosting detail, use building-carlos-apps.",
       "url": "/.well-known/agent-skills/getting-started/SKILL.md",
-      "digest": "sha256:49ba1fc6b3241bbf57ffc90d8cec5f6f2ddc39cf71eb7a56bd25ba41cc3f7969"
+      "digest": "sha256:b98eb877d91bd6fcff1745c8fe70432b924cf4c23ef02f466d714a45c1d863b0"
     },
     {
       "name": "building-carlos-apps",
       "type": "skill-md",
       "description": "Design, port or adapt a CARLOS app: choose tenant boundaries, trust, app shape and where to host, or find the platform capability for the current task. Read task-specific references only when needed. For the first conversation with the operator and a first build, use getting-started.",
       "url": "/.well-known/agent-skills/building-carlos-apps/SKILL.md",
-      "digest": "sha256:148f5c8bab708c8db1d939f3a745ad2e33517e2052b54066a57ba8b195bbfb59"
+      "digest": "sha256:b81258038701afe593a47a4772913f2cb2aecd4e2e48c14e179fcc75af8f275f"
     }
   ]
 }
