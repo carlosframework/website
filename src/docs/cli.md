@@ -1655,7 +1655,7 @@ carlos instances create --app shop --host canary.example.com --from www.example.
 carlos instances create --app shop --host canary.example.com --from www.example.com --at 4211
 ```
 
-To start a new instance from a SQLite database file you already have, add --seed-file. The file can be up to 4 GiB. The CLI uploads it, the console checks that it is a sound database, and the new instance starts from it the first time it wakes. This works for an app that runs in a region and for an app on a fleet of your own. You can't combine it with --from, and the new instance is an ordinary one, so --kind, --addr and --role don't apply. If the upload or the check fails, nothing is created, and the hostname is free again once its box has cleaned up.
+To start a new instance from a SQLite database file you already have, add --seed-file. The file can be up to 4 GiB. The CLI uploads it, the console checks that it is a sound database, and the new instance starts from it the first time it wakes. This works for an app that runs in a region and for an app on a fleet of your own. You can't combine it with --from, and the new instance is an ordinary one, so --kind, --addr and --role don't apply. If the upload or the check fails, nothing is created, and the hostname is free again once its box has cleaned up, unless other data is stored under it.
 
 ```sh
 carlos instances create --app shop --host new.example.com --seed-file shop.db
@@ -3599,9 +3599,7 @@ and box count. If the settings change before the console accepts your request,
 it also prints the accepted plan. Repeat the same request while the operation
 is in progress to follow that operation.
 
-The provider-neutral core in 2a is tested against fakes and stays off. The real
-adapter and complete readiness ship in 2b. This phase introduces no monthly
-charge or hourly compute billing. Bring-your-own creation still uses `--bucket`.
+Where managed boxes are sold, an owner pays for them on the account's Billing page first. A box counts as in use from the moment you ask for it until its machine is gone. If every box you pay for is in use, the command says so and creates nothing.
 
 ### carlos fleets boxes add
 
@@ -3647,6 +3645,8 @@ and reasons, and the command exits with a failure status. With no operation in p
 
 If a box has not reported its version, you see `unknown`. Bring-your-own fleets
 have no managed readiness checks. Use `--account-id` to select an exact account ID.
+
+Where managed boxes are sold, you also see how many boxes of this size the account pays for and how many are in use.
 
 When a box stops reporting, carlos fleets show says why: its machine is still running, stopped, terminated, or cannot be found. On a fleet with two or more boxes the console notices after about 20 minutes. On a one-box fleet it notices within about an hour, once the machine is terminated or gone. The box's instances move to the fleet's other boxes. A box whose machine cannot be found counts toward your box limit until an operator confirms it is gone. carlos fleets show keeps following while a box is being removed, and stops once only the final check that its machine is terminated is left.
 
@@ -5020,15 +5020,18 @@ carlos ops restore-verify
 shows the host's head.json, each storage generation with its newest L0
 transaction, and its lock. `verify <host> --gen <g-N>` restores one
 generation into a temporary file, integrity-checks it and removes the file.
-Both only read. `point <host> --gen <g-N> --accept-loss-after <txid>` points
-the host at a generation head.json names or keeps in its history, and
+Both only read. `point <host> --gen <g-N> --accept-loss-after <txid>` copies
+that generation into a new one and points the host at the copy. The
+generation must be the one head.json names or one in its history. Point
 permanently gives up every transaction after `<txid>`, which must be that
 generation's newest L0 transaction. It runs the same verify first. Without
-`--yes` it is a dry run: it prints what is lost and the two documents it
-would write, head.json and then lock.json, and writes nothing. With `--yes`
-it writes head.json first. If lock.json then changed before its own write,
-point says that head.json was written and lock.json was not; run `list`
-again, then point again.
+`--yes` it is a dry run: it prints what is lost and what it would write and
+copy, in order, and writes nothing. An upload that arrives late in the old
+generation is not in the copy. If point stops before it writes head.json,
+what the host starts from has not changed. If it stops at any step, run
+`list` again. If a box has started the host since, do not point again: that
+would give up its new writes. Otherwise point at the generation the message
+names.
 
 ```sh
 carlos ops ha-generations point shop.example.com --gen g-00000000000000000005 --accept-loss-after 120
