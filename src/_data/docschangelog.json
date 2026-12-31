@@ -3,6 +3,436 @@
   "repo": "https://amadan.net/carlos/platform",
   "releases": [
     {
+      "tag": "v0.77.0",
+      "date": "2026-12-31",
+      "sha": "a1f8ee45a68c8ca042698342d10aa53b893e3666",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.77.0",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **An instance no longer starts from a backup that would lose newer changes.** Sometimes a backup holds newer files that a restore would leave out. Before, the instance came back with older data and no warning. Now it stays stopped, and nothing in the backup is changed. `carlos db pull`, `carlos db query` and moves are refused for the same reason.\n- **`carlos db pull --at` tells you when it may stop short.** If the copy may end before the time you asked for, it now says so. If it could leave changes out, no copy is made.\n- **Restoring an app now tells you how to serve it again.** Routes made from an instance record come back on their own, and no others do. The Trash page and the command line now show the whole command for adding one again.\n- **A high-availability (HA) app can lose less when its box is lost.** This applies to apps that use storage generations. The next start used to go back to the last uploaded change, even when a newer snapshot was stored. Now it uses the snapshot, if it was made by a release that marks its snapshots as reliable. This is the first release that does, so an app gains this after its first start on it.\n- **You can ship a `--stateless` release to an HA app that has a database.** Such a release could start on one box while another box still held the database. It now waits for the database's lock like any other release. It gets no database itself, but the platform keeps the app's database replicated, and the next release that uses one can open it. While the stateless release runs, deploys to that app don't overlap: requests wait for the new release to start.\n- **A file your app serves no longer comes back cut short.** For up to five minutes, visitors could get only part of a script, image or other file that your app sends with a cache lifetime. Nothing was wrong with the file or with your app, and there is nothing for you to change. Operators have nothing to clear: each box drops the parts it kept when it restarts into this release.\n\n#### Before you upgrade\n\n- **Finish or abort every offline move,** and don't start another until every box runs this release. A box on this release and one on an older release can't do a move together.\n- **Look for instances whose hostname ends like one of the platform's own files.** These endings are now kept for the platform: `.assigned`, `.config`, `.corrupt`, `.crash`, `.db`, `.demo-init-pending`, `.env`, `.files`, `.gen`, `.instance-key-adoption`, `.json`, `.release`, `.restore`, `.seed`, `.stale`, `.tmp`, any of these followed by a hyphen and more, and `-sidecar`. No public domain ends in one of them. An instance that has such a hostname keeps running, but it can't be moved to another box, and neither can the instance whose hostname it extends. If you delete it, it can't be restored at that hostname.\n- **Roll the console first, then canary boxes, then stable boxes.** Roll group members one at a time. On an older console, the new alert \"No recent full copy\" appears only as `verify_snapshot`.\n- **While old and new boxes run together,** don't put an app in the trash or delete one for good, don't add a route without `--account-id`, and don't start an import or a move.\n- **Check that every HA app has a lock, before and after the roll.** For an HA app that has never had a database, the nightly restore test says that nothing has been copied yet. That is expected.\n\n#### For operators\n\n- **If a backup is refused, follow `docs/refused-backup-runbook.md`.** `carlos ops allow-start <host>` shows what is in the backup. It only reads, and it can't let the start through. HA instances are checked in the same way until they use storage generations, and once more when they switch to them.\n- **The nightly restore test finds such a backup too, also while the instance is running.** You get \"Restore test failed\" with the reason \"restoring the copy would leave out newer files it holds\". Don't stop, restart or move that instance. Its box may have the only whole copy.\n- **A backup with a file missing fails its restore test the same night.** Before, it counted as storage trouble, and you got a warning after three nights. An instance whose import is still being undone is tested once that is finished.\n- **A new alert, \"No recent full copy\", tells you when daily full copies have stopped.** It is raised when an instance's newest full copy is more than two days older than its newest change. The live instance isn't affected, but a restore would take longer.\n- **Name the account when you add a customer's route.** Use `carlos add` with `--account-id`. Without it, a new route is yours and stays yours. A hostname under a customer's own platform address goes to that customer when they have the app and you don't. The command now ends by saying whose the route is.\n- **Check routes you added without an account.** They stay yours until you give them to a customer. To give one to its customer, run `carlos add --app <app> --account-id <account> <host>` on its box once that box has this release. Nothing else about the route changes. The agent log names the routes that are waiting for you.\n- **`carlos add` on a customer's route asks whose it is to be.** Add `--account-id` or `--account` to scripts that add such a route again. Until you do, the command changes nothing.\n- **`carlos accounts migrate` is switched off.** Don't use it while you roll. `console migrate-app` now needs `--from`.\n- **You get a message when the domains pass keeps failing to finish.** This pass adds and removes platform addresses. The message comes after three tries in a row, then once a day until a pass finishes.\n- **An app's own address follows its instances more closely.** The address the platform gives every app (`<app>.<account>.<apps domain>`) now answers only while one of the app's instances uses the backend it was created for. If you gave an instance completely new upstream addresses in the past, the app's address may stop answering after this update. The instance's own hostname isn't affected.\n- **To create it again,** the box that serves the app has to be the one that runs the domains pass. Only one box does at a time: the last `agent: housekeeper:` line in its agent log says `lease acquired`. On that box, run `carlos remove <app>.<account>.<apps domain>`. This removes the address only, not the instance or its data. The platform creates it again with the current upstream within about six minutes, once the app has a ready instance on that box. On any other box, don't remove the address: give the instance its old upstream address back instead. If the old one is gone, wait until that box runs the pass, or ask the platform's engineers.\n- **An aborted offline move cleans up in the other region.** The abort finishes only once the other region's box has removed what it copied. If that box is down, the abort finishes anyway and names the files that may still be there.\n- **A refused first start no longer keeps an instance out of the nested layout.** If the start was refused at its last check, the box stopped the instance again on every pass and never changed its layout, until you restarted the agent.\n- **A new alert, `ha_generation_left_out`, tells you when an HA app started without some of its stored data.** It is raised when storage holds newer changes in a copy that may not be reliable, so the start didn't use them. The old folder is kept for 7 days. Follow \"Changes a start left out\" in the region HA runbook the same day.\n- **Removing a managed box now waits until every database on it has saved its last changes.** Before, the machine could be ended while such a save was still failing. If a save hasn't finished after 15 minutes, the removal stops and the machine is kept. Run `carlos fleets boxes remove` again: it lists the instances whose last changes aren't saved, and goes on without them only if you accept losing them (`--accept-lost-changes`). This needs this release on both the console and the box. An older box is removed as before.\n- **Keep charging for managed boxes by the month switched off for now.** Since v0.75.0 we have tried it from start to finish in Stripe's test mode, and this release corrects what the Billing page says when a payment fails. What's still missing is a way for you to stop the boxes of an account that no longer pays. That comes in a later release. To leave it off, don't set `CARLOS_BILLING_BOX_PRICES`.\n\n#### If you go back to an older release\n\n- **Check first that no instance is refused because of its backup.** Older releases don't have the check for newer files. On a box that doesn't hold the instance's database, they start it from the older data without a warning. Once the older release has stored a snapshot of that data, this release can't detect the problem any more.\n- **Check whose each route is before you upgrade again.** This release keeps the account it finds on a route.\n- **An open \"No recent full copy\" alert stays open.** An older release never clears it.\n- **HA apps on storage generations start the old way again.** v0.76.0 and older start from the last uploaded change and ignore a newer snapshot, without an alert. They also refuse to start an app whose current folder holds only a copied snapshot, with the reason `no_l0`. That can happen when the app started from a snapshot on this release and has uploaded nothing since. Nothing is lost: it starts again on a box with this release."
+      },
+      "changes": [
+        {
+          "sha": "a1f8ee45a68c8ca042698342d10aa53b893e3666",
+          "date": "2026-12-31",
+          "subject": "edge, lease: two tests that turned main red",
+          "branch": "test-fixes",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/test-fixes",
+          "commits": 2,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "cca58a273bc35b09cce00c293d7696c9ec71fe37",
+          "date": "2026-12-31",
+          "subject": "edge: an app's address is served with its owner's entry or not at all",
+          "branch": "app-addresses",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/app-addresses",
+          "commits": 4,
+          "docs": [
+            "/docs/cli#carlos-add"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "5df3e050ebab333ab2f15a07bffe49b88c4ccdd2",
+          "date": "2026-12-31",
+          "subject": "domains, carlos: a route's account comes from its row, its name or an operator",
+          "branch": "route-accounts",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/route-accounts",
+          "commits": 11,
+          "discussions": [
+            {
+              "id": 2117,
+              "title": "import: a changed account name before the first wake leaves the import unplaced",
+              "state": "open"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-accounts",
+            "/docs/cli#carlos-add"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "58dfb8fd2e408706b52826e7cffe688f5ff0007d",
+          "date": "2026-12-31",
+          "subject": "console: a new instance's hostname can't end as the platform's files do",
+          "branch": "reserved-endings",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/reserved-endings",
+          "commits": 2,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "5214fc7e05a87137e0252e79e89ed0694b67ef50",
+          "date": "2026-12-31",
+          "subject": "tests: two fixes for tests that turned main red",
+          "branch": "flaky-tests-31-december",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/flaky-tests-31-december",
+          "commits": 2,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "fb99df4033cb74741d381f458e9df1ed280a4bd3",
+          "date": "2026-12-31",
+          "subject": "edge, lease: no part files cached; recheck the lease on close (#368, #457)",
+          "branch": "open-save-order",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/open-save-order",
+          "commits": 9,
+          "discussions": [
+            {
+              "id": 368,
+              "title": "Edge response cache stores 206 partial responses under the full-URL key",
+              "state": "closed"
+            },
+            {
+              "id": 457,
+              "title": "Self-service managed fleets: rent EC2 boxes in carloku’s AWS account for rootfs apps",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "f8e193f97356b818edc13837edfd371653322720",
+          "date": "2026-12-30",
+          "subject": "managed fleets: a removal waits for the last saves (#457)",
+          "branch": "mf-open-saves",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/mf-open-saves",
+          "commits": 12,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 457,
+              "title": "Self-service managed fleets: rent EC2 boxes in carloku’s AWS account for rootfs apps",
+              "state": "open"
+            }
+          ],
+          "docs": [
+            "/docs/cli#instances-with-no-saved-copy"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "efd5bd59f1c6e1c192483a6b214ecb2b24bc7a54",
+          "date": "2026-12-30",
+          "subject": "lease, ops: refuse a restore that would leave newer files out (#2137)",
+          "branch": "hidden-files-refuse",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/hidden-files-refuse",
+          "commits": 9,
+          "discussions": [
+            {
+              "id": 2137,
+              "title": "Fix backups numbered below the newest snapshot after a box is lost",
+              "state": "open"
+            },
+            {
+              "id": 2176,
+              "title": "A start in storage generations leaves out what only a snapshot has, and says nothing",
+              "state": "open"
+            },
+            {
+              "id": 2202,
+              "title": "A stateless build of an HA instance starts without the instance's lock",
+              "state": "closed"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-ops"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "386c4bd356e7cabbcda9890dda5d111e0a31de83",
+          "date": "2026-12-29",
+          "subject": "activator: an HA instance runs every build under its lock (#2202)",
+          "branch": "ha-stateless-lock-3",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-stateless-lock-3",
+          "commits": 14,
+          "discussions": [
+            {
+              "id": 2202,
+              "title": "A stateless build of an HA instance starts without the instance's lock",
+              "state": "closed"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-ship",
+            "/docs/stateless-replicas#before-you-set-copies"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "a01c34b77c1e0323a0c9c8c2c743f7cca7c16c11",
+          "date": "2026-12-29",
+          "subject": "sim: the convert-at-sleep design, tried against crashes and late writes",
+          "branch": "ha-convert-sim-4",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-convert-sim-4",
+          "commits": 6,
+          "discussions": [
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            },
+            {
+              "id": 2202,
+              "title": "A stateless build of an HA instance starts without the instance's lock",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "a6b2e983152f85a82c1a193b4366d2aa858c49bd",
+          "date": "2026-12-29",
+          "subject": "moves: an aborted offline move ends after its target goes back",
+          "branch": "offline-finish-target",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/offline-finish-target",
+          "commits": 2,
+          "discussions": [
+            {
+              "id": 2197,
+              "title": "offline moves: `finish` straight after `abort` leaves the target's copy behind",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "166c54516a245a2f0458748dde67305d20e2ffbc",
+          "date": "2026-12-29",
+          "subject": "lease: a start uses a stored snapshot newer than the last upload (#2176)",
+          "branch": "ha-snapshot-ahead",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-snapshot-ahead",
+          "commits": 8,
+          "discussions": [
+            {
+              "id": 2176,
+              "title": "A start in storage generations leaves out what only a snapshot has, and says nothing",
+              "state": "open"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-ops"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "a94bb44024ecba0bd420e1bc74bf8226565defac",
+          "date": "2026-12-29",
+          "subject": "activator: a flat start refused at its last check ran nothing (#2198)",
+          "branch": "layout-first-start",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/layout-first-start",
+          "commits": 2,
+          "discussions": [
+            {
+              "id": 2198,
+              "title": "layout: after an interrupted first start, a forced pass stops an instance again and again and never nests it",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "4d6eeda4293b36ed99189ecbbe184d6528dbc126",
+          "date": "2026-12-28",
+          "subject": "console: say what is true about boxes when a payment fails (#457)",
+          "branch": "box-page-fixes-2",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/box-page-fixes-2",
+          "commits": 2,
+          "discussions": [
+            {
+              "id": 457,
+              "title": "Self-service managed fleets: rent EC2 boxes in carloku’s AWS account for rootfs apps",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "e7994ae6b6044b072ae3f2297c3565418aff2af9",
+          "date": "2026-12-28",
+          "subject": "docs: a move of an instance with no files passes move.sh's gate",
+          "branch": "runbook-empty-files",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/runbook-empty-files",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "df869c735339a14bf8f6b5a60df8b05feab0a4b0",
+          "date": "2026-12-28",
+          "subject": "changelog: v0.76.0",
+          "branch": "changelog-v0.76.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.76.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "f2e7c69c8887caf4650bfabffc2b8849178f93e9",
+          "date": "2026-12-28",
+          "subject": "alerting: say when a full copy is over two days old",
+          "branch": "snapshot-age-alert",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/snapshot-age-alert",
+          "commits": 3,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "128f79694b2fde33e139c3d4744fc8238a113e9a",
+          "date": "2026-12-28",
+          "subject": "ops: a backup with a file missing fails its restore test",
+          "branch": "restore-test-gap",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/restore-test-gap",
+          "commits": 7,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "tag": "v0.76.0",
       "date": "2026-12-28",
       "sha": "33ba54b0a5a761279ac3bd42fe186e0465e12cf6",

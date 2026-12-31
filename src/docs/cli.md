@@ -335,7 +335,7 @@ carlos apps icon remove shop
 
 ### carlos ship
 
-Ship with --stateless when your app keeps its data outside its box. The release gets no local database, CARLOS_DB or Litestream. You provide and operate its database and other data services.
+Ship with --stateless when your app keeps its data outside its box. The release gets no local database, CARLOS_DB or Litestream. You provide and operate its database and other data services. If an HA instance already has a database, the platform keeps it replicated while the stateless release runs. The release can't open it, but the next release that uses a database can.
 
 <!-- COPY: BJ-C9 -->
 Ship with --jit when your app compiles code while it runs: a JIT compiler, or a WebAssembly engine such as wazero. Without it, memory is never writable and executable at once. The setting belongs to the release: every process of its instances runs without that protection, and a later release shipped without --jit turns it back on. carlos releases shows jit beside the release.
@@ -3348,9 +3348,8 @@ carlos accounts create --name acme --owner someone@example.com
 in with. It needs no identity of its own and takes precedence over any
 logged-in one.
 
-`carlos accounts migrate` copies an app's objects to an account-qualified
-prefix and re-stamps its routes. Run it with `--dry-run` first; it prints the
-plan and touches nothing.
+`carlos accounts migrate` is switched off. If you still have files from before
+accounts existed, ask at https://amadan.net/carlos/platform.
 
 ### carlos accounts plan
 
@@ -3558,6 +3557,8 @@ carlos fleets drain --accept-no-saved-copy a.example.com,b.example.com acme pi-1
 ```
 
 If you leave one out, the command names it and changes nothing.
+
+Removing a managed box can also stop because the last changes of some instances may be on that box alone. Run `carlos fleets boxes remove` again to check. If some still aren't saved, the command lists the instances and asks. If you say yes, the machine is destroyed and those changes are lost. In a script, name them with `--accept-lost-changes`.
 
 ### carlos fleets maintenance start
 
@@ -3808,6 +3809,42 @@ tenant. `--unit console.service` names the systemd unit that owns the route's
 process, which is what lets adoption cycle it and the root pass deliver its
 config; it needs `--addr` and neither `--socket` nor `--hibernate`; leave it
 off for an ordinary exec child.
+
+`--account-id` files the route under a customer's account. `--account` takes the
+account's ID or name. Without either, a new route is the operator's and stays
+theirs. The one exception is a hostname under a customer's own platform address,
+when that customer has the app and the operator doesn't.
+
+To move a route that no customer has, add it again with only its app and the
+account. Nothing else about it changes, so leave its other flags out:
+
+```sh
+carlos add --app hello --account-id bac hello.example.com
+```
+
+In this short form the command doesn't move a route to another account if it's a
+customer's when the command reads it, even when it names another app. If it names
+another app and that customer's own account, it gives the route to that app and
+resets the route's settings. When it names the route's own app, it also refuses
+to move a route made from an instance record or a platform address. A refusal
+changes nothing.
+
+To move a customer's route to another account, for example when they made the app
+again in another account of theirs:
+
+1. Add it again with the new account and all the flags it was added with. Give
+   `--kind` too, also when it's the default. This resets the route's update
+   settings, size, outbound allow-list, image keys, and asset and page settings.
+2. Set the ones it still needs again.
+3. If nobody should use the app's platform address in the old account, drop it
+   with `carlos remove`. It stays there, but it may stop answering once that
+   route has moved.
+
+An instance whose files are in a directory of its own can't be moved like this.
+
+Adding a customer's route again always needs `--account-id` or `--account`. When
+you move one of the operator's routes, the app's platform address in the
+operator's account stays too. Drop it with `carlos remove`.
 
 ### carlos remove
 
@@ -5017,14 +5054,15 @@ carlos ops restore-verify
 
 `ha-generations` recovers a region HA host whose wake was refused
 (`ha_generation_refused`). Run it on a box as the carlos user. `list <host>`
-shows the host's head.json, each storage generation with its newest L0
-transaction, and its lock. `verify <host> --gen <g-N>` restores one
+shows the host's head.json, each storage generation with its last usable
+transaction (where a start from it would begin), and its lock.
+`verify <host> --gen <g-N>` restores one
 generation into a temporary file, integrity-checks it and removes the file.
 Both only read. `point <host> --gen <g-N> --accept-loss-after <txid>` copies
 that generation into a new one and points the host at the copy. The
 generation must be the one head.json names or one in its history. Point
 permanently gives up every transaction after `<txid>`, which must be that
-generation's newest L0 transaction. It runs the same verify first. Without
+generation's last usable transaction. It runs the same verify first. Without
 `--yes` it is a dry run: it prints what is lost and what it would write and
 copy, in order, and writes nothing. An upload that arrives late in the old
 generation is not in the copy. If point stops before it writes head.json,
@@ -5035,6 +5073,19 @@ names.
 
 ```sh
 carlos ops ha-generations point shop.example.com --gen g-00000000000000000005 --accept-loss-after 120
+```
+
+`allow-start` is for an instance that was not started because its backup
+holds newer files that a restore would leave out. Run it on a box as the
+carlos user. It only reads: it prints those files, what they show about which
+box wrote them, and who holds the instance's lock. With `--dir <new directory>`
+it also makes two databases to look at, each with a code: the newest copy, and
+the newest without that snapshot or a later one. With
+`--copy <set-aside/folder>` it says whether that copy of the backup is whole. It
+never says that a start is safe. What to do next is in `docs/refused-backup-runbook.md`.
+
+```sh
+carlos ops allow-start shop.example.com --dir /data/allow-start-1
 ```
 
 - `plain-probe`: check, from this box, that its data bucket takes daily copies
