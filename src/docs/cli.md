@@ -370,6 +370,8 @@ Files under an asset folder are fetched without the visitor's cookies or login, 
 
 Servers keep a copy only when your app answers with status 200, a `Cache-Control` that allows it (for example `public, max-age=31536000, immutable`), a `Content-Type` that is not HTML, and no `Set-Cookie`. Each response says what happened in a `Carlos-Cache` header: `hit` came from a saved copy, `miss` had no saved copy yet, so the server fetched it and tried to keep one, and `bypass` was fetched without keeping a copy.
 
+`--image-sizes 48,80,112,160` lets a page ask for images in your asset folders at those sizes without a signed URL, for example `/.carlos/img/w=80/media/avatar.jpg`. Give 1 to 8 sizes in pixels, each 16 to 4096, with none twice. Unsigned, a page may ask for a width from the list, a square of one of those sizes, or a height from the list on its own, fitted inside or cropped to cover. Any other size, a quality or a format needs a signed URL (see [carlos images](/docs/cli#carlos-images)). The sizes need `--assets`, and they belong to the release as the folders do.
+
 --env KEY=VALUE gives every process in the check a variable, such as a placeholder secret or a store setting. The check never reads the app's real config or secrets. It sets CARLOS_SOCKET, CARLOS_DB, CARLOS_HOST and CARLOS_REGION itself, so --env cannot set those.
 
 `--from-release <dir>` ships a release that
@@ -512,6 +514,8 @@ deploy --region` names another region, deploy stops before shipping
 anything. Deploy never moves an instance to match the app's region.
 
 `carlos deploy` takes the same repeatable `--assets` flag and passes it to the ship. Save the list as `"assets": ["/assets/"]` in `.carlos/config` and a bare `carlos deploy` declares it on every release. A flag on the command line replaces the saved list for that run, and `--no-assets` ships with none. A release that declares no folders gets no copies, so deploying a build without them turns copying off for that build. `--assets` and `--no-assets` cannot be given together.
+
+`carlos deploy` takes the same `--image-sizes` flag and passes it to the ship. Save the list as `"imageSizes": [48, 80, 112, 160]` in `.carlos/config` and a bare `carlos deploy` declares it on every release. A flag on the command line replaces the saved list for that run, and `--no-image-sizes` ships with none. A static site ignores saved sizes. `--image-sizes` and `--no-image-sizes` cannot be given together.
 
 `--temporary` creates a new app for a static site that cleans up after
 itself. It is named `tmp-` plus six random letters and digits, or
@@ -2276,6 +2280,22 @@ carlos assets purge --app shop
 carlos assets status --app shop
 ```
 
+### carlos images
+
+Manages the key an app signs image URLs with. Servers resize any image under an app's asset folders when a page asks for `/.carlos/img/` followed by the options and the image's path, for example `/.carlos/img/w=80,h=80,fit=cover/media/avatar.jpg`. The sizes the release declares with `--image-sizes` work unsigned. Any other size, a quality or a format needs a URL signed with the app's key.
+
+`carlos images key --app shop` creates the key. The app reads it from `CARLOS_IMAGE_KEY` after its next restart and signs URLs in its own code. Running the command again never changes the key. It finishes anything a run that stopped part way left undone. `carlos images rotate-key --app shop` makes a new key, and URLs signed with the previous one keep working until the next rotation. `carlos images key --app shop --delete` removes both. Servers that can reach the platform stop accepting the app's signed URLs within about a minute, and a server that cannot within an hour. An app on a fleet with its own secrets key, or with an instance on an environment a team scope owns, cannot have a key yet.
+
+`carlos images url --app shop --w 80 --h 80 --fit cover /media/avatar.jpg` prints the URL, signed when `CARLOS_IMAGE_KEY` is set and unsigned otherwise. It starts with `/.carlos/img/`, so it works on every hostname of the app. `--w` and `--h` take 1 to 4096 pixels. `--fit cover` fills the box and crops the rest, where the default fits the whole image inside it. `--q` sets a quality from 1 to 100, and `--f` asks for `avif`, `webp`, `jpeg` or `png` instead of the best format the visitor's browser accepts. `carlos assets status --app shop` shows the image sizes each instance serves and the key ids it holds.
+
+See [Resizing images](/docs/images) for the URL, the sizes, signing recipes in Go and JavaScript, and every answer.
+
+```sh
+carlos images key --app shop
+carlos images rotate-key --app shop
+carlos images url --app shop --w 80 --h 80 --fit cover /media/avatar.jpg
+```
+
 ### carlos gate
 
 Puts one shared password in front of an app's hostnames — for a static site
@@ -2683,10 +2703,9 @@ does not need membership in the account being reviewed.
 
 #### A store in another region
 
-A store's bucket is made in the deployment's own region unless you ask for
-another. `--region` on `create` or `grant` asks for one of the other regions
-the deployment makes stores in. The store's variables then carry that region,
-so `<PREFIX>_REGION` is where the bucket really is.
+`carlos store create` makes the bucket in the deployment's own region. If your app runs in another region where the deployment makes stores, the command stops before making anything and shows you two commands to choose from: one for the app's region, one for the deployment's own. It asks because a store can't be moved later. For a store with `--environment`, it looks at where that environment's instances run.
+
+To choose the region yourself, pass `--region` with one the deployment makes stores in. The store's variables carry the region, so `<PREFIX>_REGION` is where the bucket really is.
 
 Virus scanning runs in the deployment's own region only, so a store in another
 region is not scanned. `--unscanned` says you accept that, and a store in
@@ -2709,9 +2728,9 @@ has been made, so a `create` naming another region declares the store again
 there. To declare it again in the deployment's own region, name that region.
 Once the store is granted, its region is fixed.
 
-Every later `create`, `grant` or provision names the store's region again.
-Nothing is inherited. A call without `--region` on a store in another region
-is refused, and the refusal names the region to give. A `grant` or provision
+A later `create` without `--region` goes on with the store where it is. `grant` still names the region of a store in another region, and is refused without it. The refusal names the region to give.
+
+A `grant` or provision
 naming any other region is refused, and so is a `create` naming another
 region once the store is granted. Without `--region`, a store in the
 deployment's own region works as it always has.
@@ -4296,6 +4315,23 @@ Confirm that a lost managed box's machine is gone, after checking the cloud acco
 
 ```sh
 carlos system managed-fleets confirm-gone production box-2
+```
+
+#### carlos system managed-fleets stop-unpaid
+
+Stop the managed boxes an account no longer pays for. Without `--confirm` it stops nothing. It lists the boxes and
+instances, when an owner was first told, and which instances would lose data. `--json` prints that as JSON.
+
+With `--confirm` and `--reason` it stops the boxes. Each box saves its instances' last changes before its machine ends.
+The fleets and their storage are kept, and the owners are emailed when every box is gone.
+
+It refuses if somebody pays, a payment is still being tried, the 7 days aren't over, or no owner has been told. If an
+instance has no saved copy it asks first, or you name every one with `--accept-no-saved-copy`. Requires a configured
+system operator.
+
+```sh
+carlos system managed-fleets stop-unpaid <account>
+carlos system managed-fleets stop-unpaid <account> --confirm --reason "no answer to two emails"
 ```
 
 <!-- COPY: managed fleet provider settings await controller copy review. -->

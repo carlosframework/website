@@ -3,6 +3,263 @@
   "repo": "https://amadan.net/carlos/platform",
   "releases": [
     {
+      "tag": "v0.78.0",
+      "date": "2027-01-01",
+      "sha": "c792f8557589d5b8127314fbf1ee72924bacaf50",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.78.0",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **`carlos store create` stops and asks when your app runs in another region.** Without `--region`, the command makes the store in the platform's own region. If your app runs in another region where the platform makes stores, it now stops before making anything and shows you two commands: one for the app's region, one for the platform's own. It asks because a store can't be moved later. A store outside the platform's own region has no virus scanning, browser uploads or media conversion. In scripts that create a store, pass `--region`. Stores you already have aren't affected.\n- **Buying or transferring a domain no longer waits without end.** If your account's billing is busy, the console now waits up to 20 seconds. Then it says it couldn't set up billing, and you can try again. Nothing is charged.\n- **The docs now explain how to resize images that only signed-in visitors should see.** Read \"Images behind a sign-in\" on the [Images page](https://carlosframework.com/docs/images).\n\n#### Before you upgrade\n\n- **Update the console first, then canary boxes, then stable boxes.** Update the members of a high-availability group one at a time. If you come from v0.77.0, there is nothing else to do. If you come from an older release, read the v0.77.0 notes first: they list what to do before you upgrade.\n\n#### For operators\n\n- **You can stop the managed boxes of an account that no longer pays.** `carlos system managed-fleets stop-unpaid <account>` changes nothing by itself. It lists the boxes and their apps, when an owner was first told, and which apps would lose data. To stop the boxes, add `--confirm` and `--reason`. Each box saves its apps' last changes before its machine ends, and the fleets and their storage are kept. The command refuses if somebody pays, a payment is still being tried, the 7 days aren't over, or no owner has been told. The console never stops a box by itself. Every box needs v0.77.0 or later. The steps are in `docs/managed-fleets-runbook.md`.\n- **Keep monthly charging for managed boxes switched off for now.** The command above was the missing piece, but we haven't tried it from start to finish with real machines yet. To leave charging off, don't set `CARLOS_BILLING_BOX_PRICES`.\n- **Boxes and consoles now understand converting an instance to high availability.** No release can convert one yet, so nothing changes for your apps. Leave `CARLOS_HA_CONVERT` and `CONSOLE_HA_CONVERT_ACCOUNTS` unset for now. Once a box has had the first one set, it refuses v0.77.0 and older.\n- **The console's economics page opens faster late in the month.** The figures are the same.\n\n#### If you go back to an older release\n\n- **Finish every stop of unpaid boxes first.** An older console doesn't know about a stop that has begun. Run `carlos system managed-fleets stop-unpaid <account>` until it shows no boxes left."
+      },
+      "changes": [
+        {
+          "sha": "c792f8557589d5b8127314fbf1ee72924bacaf50",
+          "date": "2027-01-01",
+          "subject": "HA: every box and console understands a conversion (#2161, release 1)",
+          "branch": "ha-convert-read-ci11",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-convert-read-ci11",
+          "commits": 16,
+          "discussions": [
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "f3043d5462ead99e129f6fd452a22462e5ed6d51",
+          "date": "2027-01-01",
+          "subject": "domains: a purchase waits for the account's billing for 20 seconds",
+          "branch": "domain-purchase-wait",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/domain-purchase-wait",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "61d88f7ecc37f7ff96602f33ac309f9eeb463bd3",
+          "date": "2027-01-01",
+          "subject": "ci: the gate takes 280 s instead of 486 s on the same machine",
+          "branch": "ci-faster",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ci-faster",
+          "commits": 15,
+          "discussions": [
+            {
+              "id": 2219,
+              "title": "Flaky or real: a restore fails, and the newer-files check says it's fine (TestHiddenFilesOfRealBoxes)",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "03c8cfe9dfca1a51a9c7cbea7cf314dc4bacd147",
+          "date": "2026-12-31",
+          "subject": "console: the economics page reads its days twenty at a time",
+          "branch": "economics-reads",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/economics-reads",
+          "commits": 1,
+          "discussions": [
+            {
+              "id": 2218,
+              "title": "console: /fleet/economics makes 161 S3 calls on a cold first view",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "4daafc891f9597ebe040eedc3f2a7ac617d3af27",
+          "date": "2026-12-31",
+          "subject": "ci: at most 28 test shards at once",
+          "branch": "gate-shard-cap",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/gate-shard-cap",
+          "commits": 4,
+          "discussions": [
+            {
+              "id": 2196,
+              "title": "CI fails when a branch's build cache already holds the whole tree: every test shard starts at once",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "182a593261e94216ebffa0e88c3ec502f6256f3b",
+          "date": "2026-12-31",
+          "subject": "store create: stop and ask when the app runs in another region",
+          "branch": "store-near-app",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/store-near-app",
+          "commits": 13,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 2212,
+              "title": "Choose how a store's region is picked safely",
+              "state": "closed"
+            }
+          ],
+          "docs": [
+            "/docs/cli#a-store-in-another-region",
+            "/docs/images#images-behind-a-sign-in",
+            "/docs/media-conversion#before-you-start",
+            "/docs/media-conversion#starting-a-conversion"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "278e40a4562d4633afc1743dc3763c4ce65f1756",
+          "date": "2026-12-31",
+          "subject": "ci: the test that times the console's screens runs by itself too",
+          "branch": "screens-alone",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/screens-alone",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "ed0e7545b3c4b2de4277735f180f5e5e5c5ec296",
+          "date": "2026-12-31",
+          "subject": "host: placement tests read their own log line and don't race a clock",
+          "branch": "placement-log-lines",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/placement-log-lines",
+          "commits": 1,
+          "discussions": [
+            {
+              "id": 1882,
+              "title": "Flaky: TestReplicaPlacementLogsOncePerBackoffStep captures a tunnel ping log line",
+              "state": "closed"
+            },
+            {
+              "id": 2216,
+              "title": "Flaky: TestReplicaPlacementLogsRegistryFailure reads another test's log line",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "dc8b9a186987db0003162651fd71149e54d09eff",
+          "date": "2026-12-31",
+          "subject": "ci: the test that times six doors runs by itself",
+          "branch": "gate-alone",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/gate-alone",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "801246a310aeff4d3e7ed4ba47275959a4616e36",
+          "date": "2026-12-31",
+          "subject": "managed fleets: an operator stops an account's unpaid boxes (#457)",
+          "branch": "mf-stop-command",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/mf-stop-command",
+          "commits": 16,
+          "discussions": [
+            {
+              "id": 457,
+              "title": "Self-service managed fleets: rent EC2 boxes in carloku’s AWS account for rootfs apps",
+              "state": "open"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-system-managed-fleets-stop-unpaid"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "f837bcbd9db404e4378ba42637b339737c9d25a9",
+          "date": "2026-12-31",
+          "subject": "changelog: v0.77.0",
+          "branch": "changelog-v0.77.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.77.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "tag": "v0.77.0",
       "date": "2026-12-31",
       "sha": "a1f8ee45a68c8ca042698342d10aa53b893e3666",
