@@ -3,6 +3,212 @@
   "repo": "https://amadan.net/carlos/platform",
   "releases": [
     {
+      "tag": "v0.79.0",
+      "date": "2027-01-01",
+      "sha": "6d1b5379c758b3cac4181d726717162146aaa93d",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.79.0",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **A stopped app can always start again straight away.** In rare cases, a stop left the app's lock behind. Nobody could then start the app until the lock ran out, up to 15 minutes later. No data was lost.\n\n#### Before you upgrade\n\n- **Update the console first, then canary boxes, then stable boxes.** Update the members of a high-availability group one at a time. If you come from v0.78.0, there is nothing else to do. If you come from an older release, read the v0.78.0 and v0.77.0 notes first.\n\n#### For operators\n\n- **High-availability instances that sleep every night get their daily full backup copy again.** Waking up made an old copy look like today's, so the new one was skipped. No changes were lost, but a restore got slower over time. If you have a \"No recent full copy\" incident for this, it should clear after the instance's next start.\n- **A managed box that is being stopped now tries unsaved changes again.** If the fleet's storage doesn't work during the stop, the box keeps its machine. Once the storage works again, the box usually saves the changes by itself. Before, you could only give them up. Wait about 20 minutes after the storage works, then run the stop again. The box doesn't try again if its agent has restarted since. The steps are in `docs/managed-fleets-runbook.md`.\n- **Stopping unpaid boxes is easier to follow.** During a stop, `carlos fleets show` no longer suggests commands that are refused. `carlos system managed-fleets stop-unpaid` lists each app once, and tells you how to go on when a stop has already begun.\n- **Keep monthly charging for managed boxes switched off a little longer.** We have now stopped unpaid boxes from start to finish on real machines. We still have to try the new retry there. To leave charging off, don't set `CARLOS_BILLING_BOX_PRICES`.\n- **Boxes now understand the backup of an instance that was restored to an earlier time.** No release can restore one this way yet, so nothing changes for your apps.\n\n#### If you go back to an older release\n\n- **Finish every stop that still waits for unsaved changes first.** A box on an older release doesn't try them again. Otherwise, going back to v0.78.0 needs no preparation."
+      },
+      "changes": [
+        {
+          "sha": "6d1b5379c758b3cac4181d726717162146aaa93d",
+          "date": "2027-01-01",
+          "subject": "managed boxes: a held box tries its last saves again (#457)",
+          "branch": "held-box-last-save",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/held-box-last-save",
+          "commits": 25,
+          "discussions": [
+            {
+              "id": 457,
+              "title": "Self-service managed fleets: rent EC2 boxes in carloku’s AWS account for rootfs apps",
+              "state": "open"
+            },
+            {
+              "id": 1500,
+              "title": "Restore a stateful instance's database to a point in time (carlos db restore)",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "fff99fbc83305776b0f220d24f85118320e29178",
+          "date": "2027-01-01",
+          "subject": "lease, agent: every reader finds a restored instance's backup (#1500)",
+          "branch": "restore-places-read",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/restore-places-read",
+          "commits": 16,
+          "discussions": [
+            {
+              "id": 1500,
+              "title": "Restore a stateful instance's database to a point in time (carlos db restore)",
+              "state": "open"
+            },
+            {
+              "id": 2113,
+              "title": "Finishing a rolled-back seed can delete another app's stored database",
+              "state": "open"
+            },
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            },
+            {
+              "id": 2176,
+              "title": "A start in storage generations leaves out what only a snapshot has, and says nothing",
+              "state": "open"
+            },
+            {
+              "id": 2208,
+              "title": "Undoing an import can take a wrong 404 for a deleted record, and delete a backup",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "caed46068ec28143c65068805c1e5be478eb9cad",
+          "date": "2027-01-01",
+          "subject": "sim: who may convert to HA, and what a look at the lock shows (#2161)",
+          "branch": "ha-convert-sim-r2j",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-convert-sim-r2j",
+          "commits": 11,
+          "discussions": [
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "fc69c3c1687318a03bf4b873d7c92f7a9c19ae19",
+          "date": "2027-01-01",
+          "subject": "ci: the code-health scan compiles for arm64 only",
+          "branch": "code-health-one-arch",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/code-health-one-arch",
+          "commits": 4,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "89c10037884d1118a108a3b1c5c1edb714607295",
+          "date": "2027-01-01",
+          "subject": "litestream: a start's copy of an old snapshot is not today's (#2221)",
+          "branch": "ha-daily-copy",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-daily-copy",
+          "commits": 4,
+          "discussions": [
+            {
+              "id": 2221,
+              "title": "An HA instance that sleeps every day never gets a new full copy",
+              "state": "closed"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "f8b656adfae59b92a34f728e1dbb5af057bbb92a",
+          "date": "2027-01-01",
+          "subject": "changelog: v0.78.0",
+          "branch": "changelog-v0.78.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.78.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "4115e2757e30e9b28462b1f8cce7f866cf676551",
+          "date": "2027-01-01",
+          "subject": "ci: a new branch reuses the build main saved",
+          "branch": "ci-same-path",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ci-same-path",
+          "commits": 3,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "5c103ad67d72f32d3723a27cc3f01c748590c1ae",
+          "date": "2027-01-01",
+          "subject": "lease: a release takes its own cut-off renewal with it (#2214)",
+          "branch": "lock-stop-cure",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/lock-stop-cure",
+          "commits": 5,
+          "discussions": [
+            {
+              "id": 2178,
+              "title": "A lost answer on the lock can stop a single box waking an HA instance until its agent restarts",
+              "state": "open"
+            },
+            {
+              "id": 2214,
+              "title": "A stop during a lock renewal can leave the instance locked until the lock runs out",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "tag": "v0.78.0",
       "date": "2027-01-01",
       "sha": "c792f8557589d5b8127314fbf1ee72924bacaf50",
