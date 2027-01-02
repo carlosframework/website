@@ -2707,20 +2707,20 @@ does not need membership in the account being reviewed.
 
 To choose the region yourself, pass `--region` with one the deployment makes stores in. The store's variables carry the region, so `<PREFIX>_REGION` is where the bucket really is.
 
-Virus scanning runs in the deployment's own region only, so a store in another
-region is not scanned. `--unscanned` says you accept that, and a store in
-another region is not made without it:
+A store in another region has virus scanning and browser uploads, the same as one in the deployment's own region. Media conversion doesn't work there yet, and is refused before the bucket is read.
+
+The virus scanner runs in the deployment's own region. For now, when scanning is on for a store in another region, its files are read across to the deployment's own region to be scanned. On Carloku, that's Ireland. No copy is kept there.
 
 ```sh
-carlos store create --app hello --environment uk --env-prefix HELLO_S3 --region eu-west-2 --unscanned
-carlos store status --app hello --environment uk
+carlos store create --app hello --env-prefix HELLO_S3 --region eu-west-2
+carlos store status --app hello
 ```
 
 On an account approved for object storage, `create` also makes the bucket.
 Otherwise an operator grants it, naming the same region:
 
 ```sh
-carlos store grant --app hello --environment uk --region eu-west-2 --unscanned
+carlos store grant --app hello --region eu-west-2
 ```
 
 The region is chosen at `create`. Until the store is first granted nothing
@@ -2746,15 +2746,6 @@ refused before anything is recorded or made.
 The region is fixed once the store is granted, like the env prefix. A re-run
 of `grant`, `create` or `rotate` acts on the bucket where it is. To move a
 store, destroy it and create it again.
-
-Browser uploads (`carlos store uploads`) and media conversion are not
-supported yet for a store in another region. They are refused before the
-bucket is read or changed.
-
-A store that has to be scanned never goes to another region. On a plan that
-requires scanning, `create` and `grant` refuse another region, and so do
-they for a store that has asked for scanning. `carlos store scan` refuses a
-store in another region.
 
 An operator lists the extra regions in `CARLOS_STORE_REGIONS` on the console,
 comma separated, beside `CARLOS_STORE_REGION`. The console refuses to start
