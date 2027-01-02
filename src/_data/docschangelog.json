@@ -3,6 +3,89 @@
   "repo": "https://amadan.net/carlos/platform",
   "releases": [
     {
+      "tag": "v0.81.0",
+      "date": "2027-01-02",
+      "sha": "2420afd70cd2b81be28cf2e5f99dd8ddad952135",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.81.0",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **Sidecars of high-availability instances now get their app's settings.** Before, such a sidecar could start without them, and later changes never reached it. You don't need to do anything. On a busy box, a new sidecar can still start once before its settings arrive. It has them at its next start.\n\n#### Before you upgrade\n\n- **Update the console first, then canary boxes, then stable boxes.** Update the members of a high-availability group one at a time. If you come from v0.80.0, there is nothing else to do. If you come from an older release, read the notes of the releases in between first.\n\n#### For operators\n\n- **You can now convert an ordinary instance to high availability with `carlos system ha-convert`.** Its box first checks that it has the instance's latest data, and converts it when it next goes to sleep. You can't change it back. The command is off until you set it up, as described in the high-availability runbook.\n- **For now, convert only your own instances, not your customers'.** The instance must never have been moved, and its region must be served by one box. Its app must store no files of its own, and its database can be at most 250 MB. Scheduled work can be missed, run twice or stop around a conversion.\n- **`carlos system ha-readiness` gives three more reasons why an instance can't change.** It was moved before, its hostname ends like one of the platform's own file names, or its hostname is longer than 200 characters.\n\n#### If you go back to an older release\n\n- **On v0.80.0 or older, sidecars of high-availability instances don't get changes to their settings.** They get them once you upgrade again.\n- **A box that has had `CARLOS_HA_CONVERT` set to `read2` or `2` refuses releases older than v0.80.0.** This stays so after you remove the setting. Otherwise, going back to v0.80.0 needs no preparation."
+      },
+      "changes": [
+        {
+          "sha": "2420afd70cd2b81be28cf2e5f99dd8ddad952135",
+          "date": "2027-01-02",
+          "subject": "activator, console: an instance converts to HA at its sleep (#2161)",
+          "branch": "ha-convert-make-ci5",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-convert-make-ci5",
+          "commits": 22,
+          "discussions": [
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            }
+          ],
+          "docs": [
+            "/docs/cli#carlos-system-ha-convert"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "a52f283c6e5f662d0fb1da10caf4bda95fbcc7f5",
+          "date": "2027-01-02",
+          "subject": "appconfig: an HA sidecar's settings go where its worker reads them (#2231)",
+          "branch": "ha-sidecar-settings",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-sidecar-settings",
+          "commits": 1,
+          "discussions": [
+            {
+              "id": 2231,
+              "title": "HA sidecars: config sync writes their settings where the worker doesn't read them",
+              "state": "closed"
+            },
+            {
+              "id": 2233,
+              "title": "HA sidecars: a first wake can still run before the settings arrive",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "2379c28f3414e5da177324b2e20aebf305cd109f",
+          "date": "2027-01-02",
+          "subject": "changelog: v0.80.0",
+          "branch": "changelog-v0.80.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.80.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "tag": "v0.80.0",
       "date": "2027-01-02",
       "sha": "c52681ba1863047fcdc5a5edef9064318a31cf31",
