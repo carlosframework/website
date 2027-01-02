@@ -4568,6 +4568,22 @@ Boxes check each instance's files every six hours. They look at names, sizes and
 
 `--region` shows one region. `--all` lists every instance. `--json` prints the console's answer for a script; read `complete` before you trust its counts.
 
+#### carlos system ha-convert
+
+```sh
+carlos system ha-convert shop.example.com
+carlos system ha-convert shop.example.com --box sophie --no-history --updates-settled
+carlos system ha-convert shop.example.com --cancel
+```
+
+For platform operators. It asks for an instance to become HA. The box you name converts it at a later sleep, and there is no way back.
+
+With only a hostname it shows where the conversion stands and changes nothing. `--cancel` takes a request back.
+
+`--no-history` and `--updates-settled` are your word for things the console can't check. Go through the list in the region HA runbook before you use them. If something stops the conversion, the command lists every reason.
+
+`--gone` names a box that was terminated but still has its last report. `--json` prints the console's answer for a script.
+
 #### carlos system pdf status
 
 ```sh
