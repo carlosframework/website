@@ -3,6 +3,194 @@
   "repo": "https://amadan.net/carlos/platform",
   "releases": [
     {
+      "tag": "v0.80.0",
+      "date": "2027-01-02",
+      "sha": "c52681ba1863047fcdc5a5edef9064318a31cf31",
+      "published": true,
+      "notes_url": "https://github.com/carlosframework/releases/releases/tag/v0.80.0",
+      "notes": {
+        "form": "markdown",
+        "md": "#### What's new\n\n- **Stores in other regions can now have virus scanning and browser uploads.** Before, only stores in the platform's own region could. You no longer need `--unscanned`, and it does nothing now. The virus scanner runs in the platform's own region, so for now your files are read there to be scanned. No copy is kept there. Media conversion still needs a store in the platform's own region.\n- **Latest activity on the dashboard shows everyone who did something recently.** Before, one person downloading a database could fill the list and hide everybody else.\n- **Downloading a database no longer floods the activity list.** When you run `carlos db pull` or `carlos db query`, you usually get one entry for everything you read from that instance in the next ten minutes. Before, there was one for every file, often hundreds.\n\n#### Before you upgrade\n\n- **Update the console first, then canary boxes, then stable boxes.** Update the members of a high-availability group one at a time. If you come from v0.79.0, there is nothing else to do. If you come from an older release, read the notes of the releases in between first.\n\n#### For operators\n\n- **A stop of unpaid managed boxes no longer keeps asking about apps that are already saved.** Once a stop had begun, `carlos system managed-fleets stop-unpaid` could name the same saved apps every time you ran it. It still names changes that could be lost, until the box reports that they are saved.\n- **Keep monthly charging for managed boxes switched off for now.** The new retry from v0.79.0 has worked on real machines. That test also found the fault above, and we haven't tried its fix there yet. To leave charging off, don't set `CARLOS_BILLING_BOX_PRICES`.\n- **High-availability instances now always upload their changes continuously.** An instance that was set to `batched` or `daily` before it became high availability could keep that setting. Ordinary instances don't change.\n- **Boxes and consoles now understand a request to convert an instance to high availability.** Nothing can make such a request yet, so nothing changes for your apps. Leave `CARLOS_HA_CONVERT` and `CONSOLE_HA_CONVERT_ACCOUNTS` unset for now.\n\n#### If you go back to an older release\n\n- **A v0.79.0 console doesn't scan stores in other regions.** If you turned on scanning for one, its new files aren't scanned until you upgrade again. Otherwise, going back to v0.79.0 needs no preparation."
+      },
+      "changes": [
+        {
+          "sha": "c52681ba1863047fcdc5a5edef9064318a31cf31",
+          "date": "2027-01-02",
+          "subject": "console: one activity row per database download, not per file",
+          "branch": "db-read-audit-rows",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/db-read-audit-rows",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "430309fa6bc999128eac695ee7e4c58de9c4c4d4",
+          "date": "2027-01-02",
+          "subject": "stop-unpaid: a begun stop asks only about what isn't saved (#457)",
+          "branch": "stop-asks-open-saves",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/stop-asks-open-saves",
+          "commits": 5,
+          "discussions": [
+            {
+              "id": 457,
+              "title": "Self-service managed fleets: rent EC2 boxes in carloku’s AWS account for rootfs apps",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "c4ed2cb27c8958c97ef8db85a69c85798c9b65dd",
+          "date": "2027-01-01",
+          "subject": "host, release: two repairs to the floors on older builds (#2161)",
+          "branch": "convert-floor-repairs-ci4",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/convert-floor-repairs-ci4",
+          "commits": 4,
+          "discussions": [
+            {
+              "id": 280,
+              "title": "Root trusts service-writable hostguard and health records under /data (claim root paths)",
+              "state": "open"
+            },
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "8f037accc0222d49631cc201be3bc4c9b022a658",
+          "date": "2027-01-01",
+          "subject": "lease, activator: an HA instance always replicates as a stream (#2161)",
+          "branch": "ha-always-stream-ci3",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-always-stream-ci3",
+          "commits": 4,
+          "discussions": [
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "ad0478d048be387cf5d41fca5ad72746bd5e375a",
+          "date": "2027-01-01",
+          "subject": "console: latest activity looks each person up",
+          "branch": "latest-activity-by-person",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/latest-activity-by-person",
+          "commits": 2,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "ea9deb437b7340960191b81b80d573a0beb18789",
+          "date": "2027-01-01",
+          "subject": "changelog: v0.79.0",
+          "branch": "changelog-v0.79.0",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/changelog-v0.79.0",
+          "commits": 1,
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "f758b96202c23c651c720b6f2a60be1d2e700f70",
+          "date": "2027-01-01",
+          "subject": "provision, host: a request to convert to HA has an id and an ending (#2161)",
+          "branch": "ha-convert-requests-ci2",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/ha-convert-requests-ci2",
+          "commits": 15,
+          "discussions": [
+            {
+              "id": 2161,
+              "title": "Design offline moves for region HA, before quick moves slice 2",
+              "state": "open"
+            },
+            {
+              "id": 2225,
+              "title": "A row made again under the same hostname keeps the old instance's HA mark",
+              "state": "open"
+            },
+            {
+              "id": 2226,
+              "title": "A console build can be swapped or swept between its floor check and the link",
+              "state": "open"
+            }
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        },
+        {
+          "sha": "ab236da5bee6c2aa40923a13042cfa30fca2048b",
+          "date": "2027-01-01",
+          "subject": "Stores in other regions: virus scanning and browser uploads",
+          "branch": "regional-store-parity",
+          "branch_url": "https://amadan.net/carlos/platform/-/branch/regional-store-parity",
+          "commits": 6,
+          "docs": [
+            "/docs/cli#a-store-in-another-region",
+            "/docs/media-conversion#starting-a-conversion"
+          ],
+          "credit": [
+            {
+              "person": "Paul Campbell",
+              "agents": [
+                "claude"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "tag": "v0.79.0",
       "date": "2027-01-01",
       "sha": "6d1b5379c758b3cac4181d726717162146aaa93d",
